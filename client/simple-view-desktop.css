@@ -1,0 +1,21 @@
+/* Mobile Version Optimizations for Larger Screens */
+
+/* Optimize mobile version when viewed on larger screens */
+@media (min-width: 769px) {
+  .mobile-version {
+    height: 100vh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+  }
+
+  /* Add some padding for better readability on large screens */
+  .mobile-version > * {
+    background: inherit;
+  }
+
+  /* Ensure mobile sections look good in larger viewport */
+  .mobile-version #services,
+  .mobile-version section {
+    background: inherit;
+  }
+}

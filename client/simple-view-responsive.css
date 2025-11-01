@@ -1,0 +1,32 @@
+/* Normal Responsive Behavior - NO Simple View Toggle */
+
+/* Desktop version by default */
+.mobile-version {
+  display: none;
+}
+
+.desktop-version {
+  display: block;
+}
+
+/* Mobile devices (≤768px) - show mobile version */
+@media (max-width: 768px) {
+  .mobile-version {
+    display: block !important;
+  }
+
+  .desktop-version {
+    display: none !important;
+  }
+}
+
+/* Desktop/tablet devices (>768px) - show desktop version */
+@media (min-width: 769px) {
+  .mobile-version {
+    display: none !important;
+  }
+
+  .desktop-version {
+    display: block !important;
+  }
+}
