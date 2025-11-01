@@ -284,11 +284,11 @@ const FloatingNotificationItemInner = React.forwardRef<
       }}
       className={cn(
         "relative group notification-item",
-        isMobile ? "animate-enhanced-mobile-float-1" : "animate-float",
+        !isMobile && "animate-float",
       )}
-      onMouseMove={handleMouseMove}
+      onMouseMove={handleMouseMoveEvent}
       onMouseLeave={handleMouseLeave}
-      ref={ref}
+      ref={elementRef}
       style={{
         willChange: "transform, opacity",
       }}
