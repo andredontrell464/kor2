@@ -164,16 +164,17 @@ const FloatingNotificationItemInner = React.forwardRef<
     y: 0,
     isNear: false,
   });
+  const elementRef = React.useRef<HTMLDivElement>(null);
 
-  const rawMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const rawMouseMove = (clientX: number, clientY: number) => {
     // Disable mouse tracking on mobile for better performance
-    if (isMobile) return;
+    if (isMobile || !elementRef.current) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = elementRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const x = e.clientX - centerX;
-    const y = e.clientY - centerY;
+    const x = clientX - centerX;
+    const y = clientY - centerY;
     const distance = Math.sqrt(x * x + y * y);
 
     setMousePosition({
@@ -185,6 +186,10 @@ const FloatingNotificationItemInner = React.forwardRef<
 
   // Throttle high-frequency events to RAF to avoid excessive re-renders
   const handleMouseMove = useRafThrottle(rawMouseMove);
+
+  const handleMouseMoveEvent = (e: React.MouseEvent<HTMLDivElement>) => {
+    handleMouseMove(e.clientX, e.clientY);
+  };
 
   const handleMouseLeave = () => {
     if (isMobile) return;
