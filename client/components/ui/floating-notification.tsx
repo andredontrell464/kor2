@@ -166,6 +166,9 @@ const FloatingNotificationItemInner = React.forwardRef<
   });
   const elementRef = React.useRef<HTMLDivElement>(null);
 
+  // Forward the ref to elementRef
+  React.useImperativeHandle(ref, () => elementRef.current as HTMLDivElement);
+
   const rawMouseMove = (clientX: number, clientY: number) => {
     // Disable mouse tracking on mobile for better performance
     if (isMobile || !elementRef.current) return;
