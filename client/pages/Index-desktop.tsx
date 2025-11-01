@@ -12835,77 +12835,71 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
                       </div>
                       {/* Result modal (success / failure) */}
                       <Dialog open={showResultModal.open} onOpenChange={(open) => setShowResultModal(s => ({ ...s, open }))}>
-                        <DialogContent className="fixed top-[50%] left-[50%] -translate-y-[50%] -translate-x-[50%] w-[90vw] max-w-[400px] p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xl">
-                          <DialogHeader className="space-y-4">
-                            <div className="mx-auto text-center">
-                              <motion.div
-                                initial={{ scale: 0.5, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", duration: 0.5 }}
-                                className="relative"
-                              >
-                                {showResultModal.success ? (
-                                  <div className="h-16 w-16 rounded-full bg-gradient-to-br from-green-100 to-green-50 dark:from-green-900/30 dark:to-green-800/20 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/10">
-                                    <motion.svg
-                                      initial={{ pathLength: 0 }}
-                                      animate={{ pathLength: 1 }}
-                                      transition={{ duration: 0.5, delay: 0.2 }}
-                                      className="h-8 w-8 text-green-500 dark:text-green-400"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                                    </motion.svg>
-                                  </div>
-                                ) : (
-                                  <div className="h-16 w-16 rounded-full bg-gradient-to-br from-red-100 to-red-50 dark:from-red-900/30 dark:to-red-800/20 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-red-500/10">
-                                    <motion.svg
-                                      initial={{ rotate: -90, opacity: 0 }}
-                                      animate={{ rotate: 0, opacity: 1 }}
-                                      transition={{ duration: 0.5 }}
-                                      className="h-8 w-8 text-red-500 dark:text-red-400"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                                    </motion.svg>
-                                  </div>
-                                )}
-                              </motion.div>
-                              <motion.div
-                                initial={{ y: 10, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                transition={{ duration: 0.5, delay: 0.3 }}
-                              >
-                                <DialogTitle className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                                  {showResultModal.success ? "Request sent" : "Submission failed"}
-                                </DialogTitle>
-                                <DialogDescription className="text-sm text-gray-600 dark:text-gray-400">
-                                  {showResultModal.message || (showResultModal.success ? "Your request has been successfully sent." : "There was an error submitting your request.")}
-                                </DialogDescription>
-                              </motion.div>
-                            </div>
+                        <DialogContent className="w-[90vw] max-w-sm border-0 bg-gradient-to-br from-gray-900/95 via-blue-900/80 to-gray-900/95 backdrop-blur-xl rounded-2xl shadow-2xl overflow-hidden">
+                          {/* Glowing border effect */}
+                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-purple-500/20 pointer-events-none" />
+
+                          <DialogHeader className="relative z-10 space-y-4 text-center">
+                            <motion.div
+                              initial={{ scale: 0.5, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              transition={{ type: "spring", duration: 0.5 }}
+                              className="mx-auto"
+                            >
+                              {showResultModal.success ? (
+                                <div className="h-20 w-20 rounded-full bg-gradient-to-br from-emerald-400/30 to-emerald-600/20 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/30 border border-emerald-400/30">
+                                  <motion.svg
+                                    initial={{ pathLength: 0 }}
+                                    animate={{ pathLength: 1 }}
+                                    transition={{ duration: 0.6, delay: 0.2 }}
+                                    className="h-10 w-10 text-emerald-400"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                  </motion.svg>
+                                </div>
+                              ) : (
+                                <div className="h-20 w-20 rounded-full bg-gradient-to-br from-rose-400/30 to-rose-600/20 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-rose-500/30 border border-rose-400/30">
+                                  <motion.svg
+                                    initial={{ rotate: -90, opacity: 0 }}
+                                    animate={{ rotate: 0, opacity: 1 }}
+                                    transition={{ duration: 0.6 }}
+                                    className="h-10 w-10 text-rose-400"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                                  </motion.svg>
+                                </div>
+                              )}
+                            </motion.div>
+                            <motion.div
+                              initial={{ y: 10, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              transition={{ duration: 0.5, delay: 0.2 }}
+                              className="space-y-2"
+                            >
+                              <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-cyan-300 via-blue-300 to-emerald-300 bg-clip-text text-transparent">
+                                {showResultModal.success ? "Request Sent!" : "Submission Failed"}
+                              </DialogTitle>
+                              <DialogDescription className="text-base text-gray-300 leading-relaxed">
+                                {showResultModal.message || (showResultModal.success ? "Your request has been successfully sent. We'll be in touch soon!" : "There was an error submitting your request. Please try again.")}
+                              </DialogDescription>
+                            </motion.div>
                           </DialogHeader>
-                          <DialogFooter className="flex justify-center mt-6">
-                            <button
+                          <DialogFooter className="relative z-10 flex justify-center mt-6 pt-4">
+                            <motion.button
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.95 }}
                               onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                              className="w-full sm:w-auto px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
+                              className="w-full px-6 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-500 hover:from-cyan-400 hover:via-blue-400 hover:to-emerald-400 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-cyan-500/30 hover:shadow-cyan-500/50"
                             >
                               Close
-                            </button>
+                            </motion.button>
                           </DialogFooter>
-
-                          {/* Close icon button */}
-                          <button
-                            onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                            className="absolute top-2 right-2 p-2 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
-                          >
-                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
                         </DialogContent>
                       </Dialog>
                     </form>
