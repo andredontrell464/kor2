@@ -253,17 +253,12 @@ const FloatingNotificationItemInner = React.forwardRef<
               scale: isMobile ? 0.85 : 0.9,
               x: isMobile ? 30 : 60,
               y: isMobile ? -10 : 0,
-              transition: {
-                duration: isMobile ? 0.2 : 0.35,
-                ease: "easeInOut",
-              },
             }
           : {
               opacity: 1,
               scale: 1,
               x: 0,
               y: 0,
-              rotateZ: isMobile ? 0 : [0, 1, -1, 0],
             }
       }
       exit={{
@@ -271,27 +266,24 @@ const FloatingNotificationItemInner = React.forwardRef<
         scale: isMobile ? 0.75 : 0.8,
         x: isMobile ? 80 : 120,
         y: isMobile ? -15 : 0,
-        transition: {
+      }}
+      transition={{
+        type: isClosing ? "tween" : isMobile ? "tween" : "spring",
+        ...(isClosing && {
           duration: isMobile ? 0.2 : 0.35,
           ease: "easeInOut",
-        },
+        }),
+        ...(isMobile && !isClosing && {
+          duration: 0.3,
+          ease: "easeOut",
+        }),
+        ...(
+          !isMobile && !isClosing && {
+            stiffness: 280,
+            damping: 25,
+          }
+        ),
       }}
-      transition={
-        isClosing
-          ? undefined
-          : {
-              type: isMobile ? "tween" : "spring",
-              stiffness: isMobile ? undefined : 280,
-              damping: isMobile ? undefined : 25,
-              duration: isMobile ? 0.3 : undefined,
-              ease: isMobile ? "easeOut" : undefined,
-              rotateZ: {
-                duration: 6,
-                ease: "easeInOut",
-                repeat: Infinity,
-              },
-            }
-      }
       className="relative group notification-item"
       onMouseMove={handleMouseMoveEvent}
       onMouseLeave={handleMouseLeave}
