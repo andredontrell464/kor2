@@ -11904,7 +11904,7 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
 // ========================================
 
 const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
-  ({ theme, isVisible }, ref) => {
+  ({ theme, isVisible, setShowResultModal }, ref) => {
       // Performance hook for conditional decorative rendering
       const { shouldRenderParticles, performanceSettings } = usePerformanceOptimization();
 
