@@ -2199,13 +2199,13 @@ export default function Index() {
               {/* Close Button */}
               <button
                 onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                className="absolute top-4 right-4 p-2 rounded-full transition-colors duration-200 text-gray-400 hover:text-white hover:bg-white/10"
+                className="absolute top-4 right-4 p-2 rounded-full transition-all duration-200 text-gray-400 hover:text-white hover:bg-white/15 z-10"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {/* Content */}
-              <div className="text-center space-y-6">
+              <div className="text-center space-y-6 relative z-10">
                 {/* Icon */}
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0 }}
@@ -12984,7 +12984,7 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
                           {
                             name: "Discord",
                             url: "https://discord.com/users/1111172734416850974",
-                            icon: "💬",
+                            icon: "����",
                             color: "from-indigo-500 to-blue-500",
                           },
                           {
