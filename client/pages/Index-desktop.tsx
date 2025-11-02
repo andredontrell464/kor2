@@ -2281,9 +2281,13 @@ export default function Index() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                  className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors duration-200"
+                  className="w-full py-2.5 px-4 text-white rounded-xl font-medium transition-all duration-200 border border-blue-400/40 backdrop-blur-sm relative overflow-hidden group"
+                  style={{
+                    background: `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`,
+                  }}
                 >
-                  Got it
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <span className="relative">Got it</span>
                 </motion.button>
               </div>
             </motion.div>
