@@ -112,6 +112,13 @@ export default function Index() {
   const [hasInteractedWithHelp, setHasInteractedWithHelp] = useState(false);
   const hasShownWelcomeRef = useRef(false);
 
+  // Result Modal state
+  const [showResultModal, setShowResultModal] = useState<{
+    open: boolean;
+    success: boolean;
+    message?: string | null;
+  }>({ open: false, success: false, message: null });
+
   // Navbar state
   const [navbarMousePosition, setNavbarMousePosition] = useState({
     x: 0,
