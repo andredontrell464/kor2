@@ -2652,10 +2652,10 @@ export default function Index() {
                   {/* Section Buttons */}
                   <div className="flex items-start space-x-3">
                     <div className="flex flex-col space-y-1 mt-1">
-                      <div className="w-8 h-8 rounded-full border-2 border-blue-400 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full border border-blue-400/50 flex items-center justify-center backdrop-blur-sm" style={{ background: "rgba(59,130,246,0.1)" }}>
                         <ChevronUp className="w-4 h-4 text-blue-400" />
                       </div>
-                      <div className="w-8 h-8 rounded-full border-2 border-blue-400 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full border border-blue-400/50 flex items-center justify-center backdrop-blur-sm" style={{ background: "rgba(59,130,246,0.1)" }}>
                         <ChevronDown className="w-4 h-4 text-blue-400" />
                       </div>
                     </div>
