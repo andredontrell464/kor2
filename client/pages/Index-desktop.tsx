@@ -4180,6 +4180,7 @@ export default function Index() {
                 ref={(el) => (sectionsRef.current[6] = el!)}
                 theme={theme}
                 isVisible={currentSection === 6}
+                setShowResultModal={setShowResultModal}
               />
             </motion.div>
           </div>
