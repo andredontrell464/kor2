@@ -4,8 +4,8 @@ import React, {
   useRef,
   useCallback,
   useMemo,
-  createPortal,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   motion,
   AnimatePresence,
