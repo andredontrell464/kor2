@@ -2144,28 +2144,54 @@ export default function Index() {
 
         {/* First-run coach modal */}
         {showCoach && (
-          <div className="fixed inset-0 z-[20000] flex items-start justify-center p-6 pointer-events-none">
-            <div className="pointer-events-auto mt-20 max-w-md w-full rounded-xl bg-white/95 dark:bg-black/90 p-4 shadow-lg">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold">Welcome to KOR</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-[20000] flex items-start justify-center p-6 pointer-events-none"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: -20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="pointer-events-auto mt-20 max-w-md w-full rounded-3xl p-6 backdrop-blur-2xl border overflow-hidden relative"
+              style={{
+                background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)`,
+                borderColor: "rgba(255,255,255,0.15)",
+                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.2)",
+              }}
+            >
+              {/* Gradient overlay for depth */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+
+              <div className="flex items-start justify-between relative z-10">
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">Welcome to KOR</h3>
+                  <p className="text-sm text-gray-300 mt-1 leading-relaxed">
                     Use the floating buttons to jump between sections. Press
-                    Tab to focus them or use <kbd>Ctrl</kbd>+<kbd>Arrow</kbd> to
-                    navigate.
+                    <kbd className="mx-1 px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">Tab</kbd>
+                    to focus them or use
+                    <kbd className="mx-1 px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">Ctrl</kbd>+<kbd className="px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">Arrow</kbd>
+                    to navigate.
                   </p>
                 </div>
                 <div>
                   <button
                     onClick={dismissCoach}
-                    className="ml-3 rounded bg-blue-500 text-white px-3 py-1 text-sm"
+                    className="ml-3 rounded-lg px-4 py-2 text-sm font-medium text-white border border-blue-400/40 backdrop-blur-sm transition-all duration-200 relative overflow-hidden group flex-shrink-0"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`,
+                    }}
                   >
-                    Got it
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <span className="relative">Got it</span>
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
 
         {/* Result Modal - Rendered at root level for proper centering */}
