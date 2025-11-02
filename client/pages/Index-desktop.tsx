@@ -11945,12 +11945,6 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
 
     const [submitting, setSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState<string | null>(null);
-    const [showResultModal, setShowResultModal] = useState<{
-      open: boolean;
-      success: boolean;
-      message?: string | null;
-    }>({ open: false, success: false, message: null });
-
     // Client-side cooldown to prevent rapid re-submissions (seconds)
     const [cooldownUntil, setCooldownUntil] = useState<number>(0);
     const COOLDOWN_SECONDS = 60; // 1 minute cooldown
