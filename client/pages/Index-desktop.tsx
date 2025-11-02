@@ -2648,7 +2648,7 @@ export default function Index() {
                 </div>
 
                 {/* Navigation Instructions */}
-                <div className="space-y-4">
+                <div className="space-y-4 relative z-10">
                   {/* Section Buttons */}
                   <div className="flex items-start space-x-3">
                     <div className="flex flex-col space-y-1 mt-1">
