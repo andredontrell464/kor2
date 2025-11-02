@@ -2682,20 +2682,20 @@ export default function Index() {
                   <div className="flex items-start space-x-3">
                     <div className="flex space-x-1 mt-1">
                       <kbd
-                        className={`px-2 py-1 text-xs rounded ${
+                        className={`px-2 py-1 text-xs rounded border backdrop-blur-sm ${
                           theme === "light"
-                            ? "bg-gray-200 text-gray-700"
-                            : "bg-gray-700 text-gray-300"
+                            ? "border-gray-300/30 text-gray-700 bg-white/20"
+                            : "border-gray-400/20 text-gray-300 bg-white/10"
                         }`}
                       >
                         Ctrl
                       </kbd>
                       <span className="text-xs">+</span>
                       <kbd
-                        className={`px-2 py-1 text-xs rounded ${
+                        className={`px-2 py-1 text-xs rounded border backdrop-blur-sm ${
                           theme === "light"
-                            ? "bg-gray-200 text-gray-700"
-                            : "bg-gray-700 text-gray-300"
+                            ? "border-gray-300/30 text-gray-700 bg-white/20"
+                            : "border-gray-400/20 text-gray-300 bg-white/10"
                         }`}
                       >
                         ↑↓
