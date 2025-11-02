@@ -2257,7 +2257,7 @@ export default function Index() {
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.4, delay: 0.2 }}
                 >
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
                     {showResultModal.success ? "Success!" : "Error"}
                   </h2>
                 </motion.div>
