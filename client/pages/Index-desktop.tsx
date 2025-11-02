@@ -1091,7 +1091,7 @@ export default function Index() {
                       className="text-xs text-amber-400 mb-1"
                       style={{ lineHeight: "1.2", fontFamily: "monospace" }}
                     >
-                      RAM: ████████░░ 50%
+                      RAM: ██���█████░░ 50%
                     </div>
                     <div className="text-xs text-green-400 mt-1">
                       NETWORK: {systemStats.networkUp}GB/s ↑ |{" "}
@@ -2722,8 +2722,8 @@ export default function Index() {
 
                   {/* Content Scrolling */}
                   <div className="flex items-start space-x-3">
-                    <div className="w-8 h-12 border-2 border-blue-400 rounded mt-1 relative">
-                      <div className="absolute right-0 top-1 bottom-1 w-1 bg-blue-400 rounded" />
+                    <div className="w-8 h-12 border border-blue-400/50 rounded mt-1 relative backdrop-blur-sm" style={{ background: "rgba(59,130,246,0.1)" }}>
+                      <div className="absolute right-0 top-1 bottom-1 w-1 bg-blue-400 rounded opacity-70" />
                     </div>
                     <div>
                       <h3
