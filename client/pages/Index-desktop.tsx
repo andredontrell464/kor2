@@ -2231,9 +2231,9 @@ export default function Index() {
                       </motion.svg>
                     </div>
                   ) : (
-                    <div className="mx-auto w-16 h-16 rounded-full bg-red-500/20 border-2 border-red-400/40 flex items-center justify-center"
+                    <div className="mx-auto w-16 h-16 rounded-full bg-red-500/10 border border-red-400/30 flex items-center justify-center backdrop-blur-sm"
                       style={{
-                        boxShadow: "0 0 20px rgba(239, 68, 68, 0.3)",
+                        boxShadow: "0 0 24px rgba(239, 68, 68, 0.2), inset 0 1px 1px rgba(255,255,255,0.2)",
                       }}
                     >
                       <motion.svg
