@@ -2213,9 +2213,9 @@ export default function Index() {
                   transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.1 }}
                 >
                   {showResultModal.success ? (
-                    <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400/40 flex items-center justify-center"
+                    <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-center backdrop-blur-sm"
                       style={{
-                        boxShadow: "0 0 20px rgba(52, 211, 153, 0.3)",
+                        boxShadow: "0 0 24px rgba(52, 211, 153, 0.2), inset 0 1px 1px rgba(255,255,255,0.2)",
                       }}
                     >
                       <motion.svg
@@ -12984,7 +12984,7 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
                           {
                             name: "Discord",
                             url: "https://discord.com/users/1111172734416850974",
-                            icon: "����",
+                            icon: "💬",
                             color: "from-indigo-500 to-blue-500",
                           },
                           {
