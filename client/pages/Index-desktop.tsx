@@ -2746,20 +2746,26 @@ export default function Index() {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="mt-6 pt-4 border-t relative z-10" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
                   <button
                     onClick={() => {
                       setIsHelpModalOpen(false);
                       setShowNavigationHints(false);
                       setHasInteractedWithHelp(true);
                     }}
-                    className={`w-full py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
+                    className={`w-full py-2 px-4 rounded-xl font-medium transition-all duration-200 border backdrop-blur-sm relative overflow-hidden group ${
                       theme === "light"
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : "bg-blue-500 hover:bg-blue-600 text-white"
+                        ? "text-gray-900 border-blue-400/20"
+                        : "text-white border-blue-300/20"
                     }`}
+                    style={{
+                      background: theme === "light"
+                        ? `linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(59,130,246,0.05) 100%)`
+                        : `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`
+                    }}
                   >
-                    Got it, dismiss hints
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <span className="relative">Got it, dismiss hints</span>
                   </button>
                 </div>
               </motion.div>
