@@ -1153,7 +1153,7 @@ export default function Index() {
                 <div className="status-indicators">
                   <span className="status-dot text-red-400">●</span>
                   <span>READY</span>
-                  <span className="status-dot text-amber-400">��</span>
+                  <span className="status-dot text-amber-400">����</span>
                   <span>CONNECTED</span>
                   <span className="status-dot text-green-400 terminal-glow">
                     ●
@@ -2632,8 +2632,8 @@ export default function Index() {
                 {/* Header */}
                 <div className="mb-6 relative z-10">
                   <h2
-                    className={`text-xl font-bold mb-2 ${
-                      theme === "light" ? "text-gray-900" : "text-white"
+                    className={`text-xl font-bold mb-2 bg-gradient-to-r bg-clip-text text-transparent ${
+                      theme === "light" ? "from-gray-900 to-gray-700" : "from-white to-gray-200"
                     }`}
                   >
                     Navigation Help
