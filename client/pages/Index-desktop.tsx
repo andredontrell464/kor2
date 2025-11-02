@@ -2176,23 +2176,26 @@ export default function Index() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              transition={{ duration: 0.3 }}
+              className="absolute inset-0 bg-black/40 backdrop-blur-md"
               onClick={() => setShowResultModal({ open: false, success: false, message: null })}
             />
 
             {/* Modal */}
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="relative w-full max-w-md mx-4 p-8 rounded-2xl border-2 backdrop-blur-xl border-blue-300/30 bg-black/80"
+              initial={{ scale: 0.95, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 10 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="relative w-full max-w-md mx-4 p-8 rounded-3xl border backdrop-blur-2xl overflow-hidden"
               style={{
-                background: `linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.85) 100%)`,
-                boxShadow: "0 0 30px rgba(73, 146, 255, 0.3)",
+                background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)`,
+                borderColor: "rgba(255,255,255,0.15)",
+                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.2)",
               }}
             >
+              {/* Gradient overlay for depth */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none" />
               {/* Close Button */}
               <button
                 onClick={() => setShowResultModal({ open: false, success: false, message: null })}
