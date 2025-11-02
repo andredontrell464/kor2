@@ -276,16 +276,16 @@ const FloatingNotificationItemInner = React.forwardRef<
           duration: isMobile ? 0.2 : 0.35,
           ease: "easeInOut",
         }),
-        ...(isMobile && !isClosing && {
-          duration: 0.3,
-          ease: "easeOut",
-        }),
-        ...(
-          !isMobile && !isClosing && {
+        ...(isMobile &&
+          !isClosing && {
+            duration: 0.3,
+            ease: "easeOut",
+          }),
+        ...(!isMobile &&
+          !isClosing && {
             stiffness: 280,
             damping: 25,
-          }
-        ),
+          }),
       }}
       className="relative group notification-item"
       onMouseMove={handleMouseMoveEvent}
@@ -457,7 +457,9 @@ const FloatingNotificationItem = React.memo(
     // @ts-ignore - forwardRef typing preserved via inner component
     <FloatingNotificationItemInner {...props} ref={ref} />
   )),
-  (prevProps, nextProps) => prevProps.notification.id === nextProps.notification.id && prevProps.isMobile === nextProps.isMobile
+  (prevProps, nextProps) =>
+    prevProps.notification.id === nextProps.notification.id &&
+    prevProps.isMobile === nextProps.isMobile,
 );
 
 // Utility function for easy notification usage
