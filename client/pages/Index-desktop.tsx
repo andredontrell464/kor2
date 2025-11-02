@@ -6339,6 +6339,7 @@ function OrbFloatingButton({
 interface SectionProps {
   theme: "light" | "dark";
   isVisible: boolean;
+  setShowResultModal?: (state: { open: boolean; success: boolean; message?: string | null }) => void;
 }
 
 const AboutUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
