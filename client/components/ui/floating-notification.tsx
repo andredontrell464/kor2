@@ -164,16 +164,20 @@ const FloatingNotificationItemInner = React.forwardRef<
     y: 0,
     isNear: false,
   });
+  const elementRef = React.useRef<HTMLDivElement>(null);
 
-  const rawMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  // Forward the ref to elementRef
+  React.useImperativeHandle(ref, () => elementRef.current as HTMLDivElement);
+
+  const rawMouseMove = (clientX: number, clientY: number) => {
     // Disable mouse tracking on mobile for better performance
-    if (isMobile) return;
+    if (isMobile || !elementRef.current) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = elementRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const x = e.clientX - centerX;
-    const y = e.clientY - centerY;
+    const x = clientX - centerX;
+    const y = clientY - centerY;
     const distance = Math.sqrt(x * x + y * y);
 
     setMousePosition({
@@ -185,6 +189,10 @@ const FloatingNotificationItemInner = React.forwardRef<
 
   // Throttle high-frequency events to RAF to avoid excessive re-renders
   const handleMouseMove = useRafThrottle(rawMouseMove);
+
+  const handleMouseMoveEvent = (e: React.MouseEvent<HTMLDivElement>) => {
+    handleMouseMove(e.clientX, e.clientY);
+  };
 
   const handleMouseLeave = () => {
     if (isMobile) return;
@@ -248,10 +256,6 @@ const FloatingNotificationItemInner = React.forwardRef<
               scale: isMobile ? 0.85 : 0.9,
               x: isMobile ? 30 : 60,
               y: isMobile ? -10 : 0,
-              transition: {
-                duration: isMobile ? 0.2 : 0.35,
-                ease: "easeInOut",
-              },
             }
           : {
               opacity: 1,
@@ -265,25 +269,28 @@ const FloatingNotificationItemInner = React.forwardRef<
         scale: isMobile ? 0.75 : 0.8,
         x: isMobile ? 80 : 120,
         y: isMobile ? -15 : 0,
-        transition: {
-          duration: isMobile ? 0.2 : 0.35,
-          ease: "easeInOut",
-        },
       }}
       transition={{
-        type: isMobile ? "tween" : "spring",
-        stiffness: isMobile ? undefined : 280,
-        damping: isMobile ? undefined : 25,
-        duration: isMobile ? 0.3 : undefined,
-        ease: isMobile ? "easeOut" : undefined,
+        type: isClosing ? "tween" : isMobile ? "tween" : "spring",
+        ...(isClosing && {
+          duration: isMobile ? 0.2 : 0.35,
+          ease: "easeInOut",
+        }),
+        ...(isMobile &&
+          !isClosing && {
+            duration: 0.3,
+            ease: "easeOut",
+          }),
+        ...(!isMobile &&
+          !isClosing && {
+            stiffness: 280,
+            damping: 25,
+          }),
       }}
-      className={cn(
-        "relative group notification-item",
-        isMobile ? "animate-enhanced-mobile-float-1" : "animate-float",
-      )}
-      onMouseMove={handleMouseMove}
+      className="relative group notification-item"
+      onMouseMove={handleMouseMoveEvent}
       onMouseLeave={handleMouseLeave}
-      ref={ref}
+      ref={elementRef}
       style={{
         willChange: "transform, opacity",
       }}
@@ -450,7 +457,9 @@ const FloatingNotificationItem = React.memo(
     // @ts-ignore - forwardRef typing preserved via inner component
     <FloatingNotificationItemInner {...props} ref={ref} />
   )),
-  (prevProps, nextProps) => prevProps.notification.id === nextProps.notification.id && prevProps.isMobile === nextProps.isMobile
+  (prevProps, nextProps) =>
+    prevProps.notification.id === nextProps.notification.id &&
+    prevProps.isMobile === nextProps.isMobile,
 );
 
 // Utility function for easy notification usage

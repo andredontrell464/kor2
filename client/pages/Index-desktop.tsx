@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   motion,
   AnimatePresence,
@@ -53,15 +54,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
 
 // Section data (module scope so helper components can reference it)
 const sections = [
@@ -119,6 +111,13 @@ export default function Index() {
   const [initialLoadingComplete, setInitialLoadingComplete] = useState(false);
   const [hasInteractedWithHelp, setHasInteractedWithHelp] = useState(false);
   const hasShownWelcomeRef = useRef(false);
+
+  // Result Modal state
+  const [showResultModal, setShowResultModal] = useState<{
+    open: boolean;
+    success: boolean;
+    message?: string | null;
+  }>({ open: false, success: false, message: null });
 
   // Navbar state
   const [navbarMousePosition, setNavbarMousePosition] = useState({
@@ -535,7 +534,9 @@ export default function Index() {
           const tick = (now: number) => {
             const elapsed = Math.min(1, (now - startTime) / duration);
             const eased = easeInOutCubic(elapsed);
-            container.scrollTop = Math.round(start + (targetTop - start) * eased);
+            container.scrollTop = Math.round(
+              start + (targetTop - start) * eased,
+            );
             if (elapsed < 1) requestAnimationFrame(tick);
             else {
               // If this navigation was triggered from an initial deep-link
@@ -1092,7 +1093,7 @@ export default function Index() {
                       className="text-xs text-amber-400 mb-1"
                       style={{ lineHeight: "1.2", fontFamily: "monospace" }}
                     >
-                      RAM: ████████░░ 50%
+                      RAM: ██���█████░░ 50%
                     </div>
                     <div className="text-xs text-green-400 mt-1">
                       NETWORK: {systemStats.networkUp}GB/s ↑ |{" "}
@@ -1126,13 +1127,19 @@ export default function Index() {
               >
                 <button
                   className="pixel-button social-button button-120hz performance-optimized"
-                  onClick={() => protectedOpenLink("https://instagram.com/kor_services")}
+                  onClick={() =>
+                    protectedOpenLink("https://instagram.com/kor_services")
+                  }
                 >
                   INSTAGRAM
                 </button>
                 <button
                   className="pixel-button social-button button-120hz performance-optimized"
-                  onClick={() => protectedOpenLink("https://discord.com/users/1111172734416850974")}
+                  onClick={() =>
+                    protectedOpenLink(
+                      "https://discord.com/users/1111172734416850974",
+                    )
+                  }
                 >
                   DISCORD
                 </button>
@@ -1154,7 +1161,7 @@ export default function Index() {
                 <div className="status-indicators">
                   <span className="status-dot text-red-400">●</span>
                   <span>READY</span>
-                  <span className="status-dot text-amber-400">●</span>
+                  <span className="status-dot text-amber-400">����</span>
                   <span>CONNECTED</span>
                   <span className="status-dot text-green-400 terminal-glow">
                     ●
@@ -2145,29 +2152,236 @@ export default function Index() {
 
         {/* First-run coach modal */}
         {showCoach && (
-          <div className="fixed inset-0 z-[20000] flex items-start justify-center p-6 pointer-events-none">
-            <div className="pointer-events-auto mt-20 max-w-md w-full rounded-xl bg-white/95 dark:bg-black/90 p-4 shadow-lg">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold">Welcome to KOR</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-[20000] flex items-start justify-center p-6 pointer-events-none"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: -20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="pointer-events-auto mt-20 max-w-md w-full rounded-3xl p-6 backdrop-blur-2xl border overflow-hidden relative"
+              style={{
+                background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)`,
+                borderColor: "rgba(255,255,255,0.15)",
+                boxShadow:
+                  "0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.2)",
+              }}
+            >
+              {/* Gradient overlay for depth */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+
+              <div className="flex items-start justify-between relative z-10">
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                    Welcome to KOR
+                  </h3>
+                  <p className="text-sm text-gray-300 mt-1 leading-relaxed">
                     Use the floating buttons to jump between sections. Press
-                    Tab to focus them or use <kbd>Ctrl</kbd>+<kbd>Arrow</kbd> to
-                    navigate.
+                    <kbd className="mx-1 px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">
+                      Tab
+                    </kbd>
+                    to focus them or use
+                    <kbd className="mx-1 px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">
+                      Ctrl
+                    </kbd>
+                    +
+                    <kbd className="px-2 py-0.5 rounded border border-gray-400/20 bg-white/10 backdrop-blur-sm text-xs">
+                      Arrow
+                    </kbd>
+                    to navigate.
                   </p>
                 </div>
                 <div>
                   <button
                     onClick={dismissCoach}
-                    className="ml-3 rounded bg-blue-500 text-white px-3 py-1 text-sm"
+                    className="ml-3 rounded-lg px-4 py-2 text-sm font-medium text-white border border-blue-400/40 backdrop-blur-sm transition-all duration-200 relative overflow-hidden group flex-shrink-0"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`,
+                    }}
                   >
-                    Got it
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <span className="relative">Got it</span>
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
+
+        {/* Result Modal - Rendered at root level for proper centering */}
+        {showResultModal.open &&
+          createPortal(
+            <div className="fixed inset-0 z-[20000] flex items-center justify-center">
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute inset-0 bg-black/40 backdrop-blur-md"
+                onClick={() =>
+                  setShowResultModal({
+                    open: false,
+                    success: false,
+                    message: null,
+                  })
+                }
+              />
+
+              {/* Modal */}
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0, y: 10 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 10 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="relative w-full max-w-md mx-4 p-8 rounded-3xl border backdrop-blur-2xl overflow-hidden"
+                style={{
+                  background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)`,
+                  borderColor: "rgba(255,255,255,0.15)",
+                  boxShadow:
+                    "0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.2)",
+                }}
+              >
+                {/* Gradient overlay for depth */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+                {/* Close Button */}
+                <button
+                  onClick={() =>
+                    setShowResultModal({
+                      open: false,
+                      success: false,
+                      message: null,
+                    })
+                  }
+                  className="absolute top-4 right-4 p-2 rounded-full transition-all duration-200 text-gray-400 hover:text-white hover:bg-white/15 z-10"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {/* Content */}
+                <div className="text-center space-y-6 relative z-10">
+                  {/* Icon */}
+                  <motion.div
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 260,
+                      damping: 20,
+                      delay: 0.1,
+                    }}
+                  >
+                    {showResultModal.success ? (
+                      <div
+                        className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-center backdrop-blur-sm"
+                        style={{
+                          boxShadow:
+                            "0 0 24px rgba(52, 211, 153, 0.2), inset 0 1px 1px rgba(255,255,255,0.2)",
+                        }}
+                      >
+                        <motion.svg
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ type: "spring", delay: 0.3 }}
+                          className="w-8 h-8 text-emerald-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2.5}
+                            d="M5 13l4 4L19 7"
+                          />
+                        </motion.svg>
+                      </div>
+                    ) : (
+                      <div
+                        className="mx-auto w-16 h-16 rounded-full bg-red-500/10 border border-red-400/30 flex items-center justify-center backdrop-blur-sm"
+                        style={{
+                          boxShadow:
+                            "0 0 24px rgba(239, 68, 68, 0.2), inset 0 1px 1px rgba(255,255,255,0.2)",
+                        }}
+                      >
+                        <motion.svg
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ type: "spring", delay: 0.3 }}
+                          className="w-8 h-8 text-red-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2.5}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </motion.svg>
+                      </div>
+                    )}
+                  </motion.div>
+
+                  {/* Title */}
+                  <motion.div
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 0.2 }}
+                  >
+                    <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                      {showResultModal.success ? "Success!" : "Error"}
+                    </h2>
+                  </motion.div>
+
+                  {/* Message */}
+                  <motion.div
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 0.3 }}
+                  >
+                    <p className="text-gray-300 text-sm leading-relaxed">
+                      {showResultModal.message ||
+                        (showResultModal.success
+                          ? "Your request has been successfully sent. We'll be in touch soon!"
+                          : "There was an error submitting your request. Please try again.")}
+                    </p>
+                  </motion.div>
+
+                  {/* Close Button */}
+                  <motion.button
+                    initial={{ y: 10, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.4, delay: 0.4 }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() =>
+                      setShowResultModal({
+                        open: false,
+                        success: false,
+                        message: null,
+                      })
+                    }
+                    className="w-full py-2.5 px-4 text-white rounded-xl font-medium transition-all duration-200 border border-blue-400/40 backdrop-blur-sm relative overflow-hidden group"
+                    style={{
+                      background: `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`,
+                    }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <span className="relative">Got it</span>
+                  </motion.button>
+                </div>
+              </motion.div>
+            </div>,
+            document.body,
+          )}
+
         {/* FIXED NAVIGATION ELEMENTS - OUTSIDE SCROLLING CONTAINER */}
 
         {/* Section Navigation Buttons */}
@@ -2454,8 +2668,12 @@ export default function Index() {
           {isHelpModalOpen && (
             <div className="fixed inset-0 z-[20000] flex items-center justify-center">
               {/* Backdrop */}
-              <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="absolute inset-0 bg-black/40 backdrop-blur-md"
                 onClick={() => {
                   setIsHelpModalOpen(false);
                   setHasInteractedWithHelp(true);
@@ -2464,43 +2682,48 @@ export default function Index() {
 
               {/* Modal */}
               <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className={`relative w-full max-w-md mx-4 p-6 rounded-2xl border-2 backdrop-blur-xl ${
+                initial={{ scale: 0.95, opacity: 0, y: 10 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.95, opacity: 0, y: 10 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className={`relative w-full max-w-md mx-4 p-6 rounded-3xl border backdrop-blur-2xl overflow-hidden ${
                   theme === "light"
-                    ? "border-blue-400/40 bg-white/90"
-                    : "border-blue-300/30 bg-black/80"
+                    ? "border-blue-400/20"
+                    : "border-blue-300/20"
                 }`}
                 style={{
                   background:
                     theme === "light"
-                      ? `linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%)`
-                      : `linear-gradient(135deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.85) 100%)`,
-                  boxShadow: "0 0 30px rgba(73, 146, 255, 0.3)",
+                      ? `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%)`
+                      : `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%)`,
+                  boxShadow:
+                    "0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255,255,255,0.2)",
                 }}
               >
+                {/* Gradient overlay for depth */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5 pointer-events-none" />
                 {/* Close Button */}
                 <button
                   onClick={() => {
                     setIsHelpModalOpen(false);
                     setHasInteractedWithHelp(true);
                   }}
-                  className={`absolute top-4 right-4 p-2 rounded-full transition-colors duration-200 ${
+                  className={`absolute top-4 right-4 p-2 rounded-full transition-all duration-200 z-10 ${
                     theme === "light"
-                      ? "text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-                      : "text-gray-400 hover:text-white hover:bg-white/10"
+                      ? "text-gray-500 hover:text-gray-700 hover:bg-white/30"
+                      : "text-gray-400 hover:text-white hover:bg-white/15"
                   }`}
                 >
                   <X className="w-5 h-5" />
                 </button>
 
                 {/* Header */}
-                <div className="mb-6">
+                <div className="mb-6 relative z-10">
                   <h2
-                    className={`text-xl font-bold mb-2 ${
-                      theme === "light" ? "text-gray-900" : "text-white"
+                    className={`text-xl font-bold mb-2 bg-gradient-to-r bg-clip-text text-transparent ${
+                      theme === "light"
+                        ? "from-gray-900 to-gray-700"
+                        : "from-white to-gray-200"
                     }`}
                   >
                     Navigation Help
@@ -2515,14 +2738,20 @@ export default function Index() {
                 </div>
 
                 {/* Navigation Instructions */}
-                <div className="space-y-4">
+                <div className="space-y-4 relative z-10">
                   {/* Section Buttons */}
                   <div className="flex items-start space-x-3">
                     <div className="flex flex-col space-y-1 mt-1">
-                      <div className="w-8 h-8 rounded-full border-2 border-blue-400 flex items-center justify-center">
+                      <div
+                        className="w-8 h-8 rounded-full border border-blue-400/50 flex items-center justify-center backdrop-blur-sm"
+                        style={{ background: "rgba(59,130,246,0.1)" }}
+                      >
                         <ChevronUp className="w-4 h-4 text-blue-400" />
                       </div>
-                      <div className="w-8 h-8 rounded-full border-2 border-blue-400 flex items-center justify-center">
+                      <div
+                        className="w-8 h-8 rounded-full border border-blue-400/50 flex items-center justify-center backdrop-blur-sm"
+                        style={{ background: "rgba(59,130,246,0.1)" }}
+                      >
                         <ChevronDown className="w-4 h-4 text-blue-400" />
                       </div>
                     </div>
@@ -2549,20 +2778,20 @@ export default function Index() {
                   <div className="flex items-start space-x-3">
                     <div className="flex space-x-1 mt-1">
                       <kbd
-                        className={`px-2 py-1 text-xs rounded ${
+                        className={`px-2 py-1 text-xs rounded border backdrop-blur-sm ${
                           theme === "light"
-                            ? "bg-gray-200 text-gray-700"
-                            : "bg-gray-700 text-gray-300"
+                            ? "border-gray-300/30 text-gray-700 bg-white/20"
+                            : "border-gray-400/20 text-gray-300 bg-white/10"
                         }`}
                       >
                         Ctrl
                       </kbd>
                       <span className="text-xs">+</span>
                       <kbd
-                        className={`px-2 py-1 text-xs rounded ${
+                        className={`px-2 py-1 text-xs rounded border backdrop-blur-sm ${
                           theme === "light"
-                            ? "bg-gray-200 text-gray-700"
-                            : "bg-gray-700 text-gray-300"
+                            ? "border-gray-300/30 text-gray-700 bg-white/20"
+                            : "border-gray-400/20 text-gray-300 bg-white/10"
                         }`}
                       >
                         ↑↓
@@ -2589,8 +2818,11 @@ export default function Index() {
 
                   {/* Content Scrolling */}
                   <div className="flex items-start space-x-3">
-                    <div className="w-8 h-12 border-2 border-blue-400 rounded mt-1 relative">
-                      <div className="absolute right-0 top-1 bottom-1 w-1 bg-blue-400 rounded" />
+                    <div
+                      className="w-8 h-12 border border-blue-400/50 rounded mt-1 relative backdrop-blur-sm"
+                      style={{ background: "rgba(59,130,246,0.1)" }}
+                    >
+                      <div className="absolute right-0 top-1 bottom-1 w-1 bg-blue-400 rounded opacity-70" />
                     </div>
                     <div>
                       <h3
@@ -2613,20 +2845,30 @@ export default function Index() {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div
+                  className="mt-6 pt-4 border-t relative z-10"
+                  style={{ borderColor: "rgba(255,255,255,0.1)" }}
+                >
                   <button
                     onClick={() => {
                       setIsHelpModalOpen(false);
                       setShowNavigationHints(false);
                       setHasInteractedWithHelp(true);
                     }}
-                    className={`w-full py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
+                    className={`w-full py-2 px-4 rounded-xl font-medium transition-all duration-200 border backdrop-blur-sm relative overflow-hidden group ${
                       theme === "light"
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
-                        : "bg-blue-500 hover:bg-blue-600 text-white"
+                        ? "text-gray-900 border-blue-400/20"
+                        : "text-white border-blue-300/20"
                     }`}
+                    style={{
+                      background:
+                        theme === "light"
+                          ? `linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(59,130,246,0.05) 100%)`
+                          : `linear-gradient(135deg, rgba(59,130,246,0.2) 0%, rgba(59,130,246,0.1) 100%)`,
+                    }}
                   >
-                    Got it, dismiss hints
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-white/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <span className="relative">Got it, dismiss hints</span>
                   </button>
                 </div>
               </motion.div>
@@ -2757,29 +2999,30 @@ export default function Index() {
 
                 {/* Floating Energy Orbs - Desktop Only */}
                 <div className="absolute inset-0">
-                  {!performanceSettings.disableParticles && [...Array(12)].map((_, i) => (
-                    <div
-                      key={`desktop-orb-${i}`}
-                      className="absolute rounded-full"
-                      style={{
-                        left: `${8 + ((i * 7) % 84)}%`,
-                        top: `${12 + ((i * 11) % 76)}%`,
-                        width: `${6 + (i % 4) * 2}px`,
-                        height: `${6 + (i % 4) * 2}px`,
-                        background: [
-                          "radial-gradient(circle, rgba(34, 197, 94, 0.9) 0%, rgba(34, 197, 94, 0.2) 60%, transparent 80%)",
-                          "radial-gradient(circle, rgba(59, 130, 246, 0.9) 0%, rgba(59, 130, 246, 0.2) 60%, transparent 80%)",
-                          "radial-gradient(circle, rgba(147, 51, 234, 0.9) 0%, rgba(147, 51, 234, 0.2) 60%, transparent 80%)",
-                          "radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(236, 72, 153, 0.2) 60%, transparent 80%)",
-                          "radial-gradient(circle, rgba(6, 182, 212, 0.9) 0%, rgba(6, 182, 212, 0.2) 60%, transparent 80%)",
-                          "radial-gradient(circle, rgba(245, 158, 11, 0.9) 0%, rgba(245, 158, 11, 0.2) 60%, transparent 80%)",
-                        ][i % 6],
-                        animation: `desktop-float-${(i % 4) + 1} ${4 + (i % 3)}s ease-in-out infinite ${i * 0.3}s`,
-                        filter: `blur(${1 + (i % 2) * 0.5}px)`,
-                        boxShadow: `0 0 ${12 + (i % 3) * 6}px currentColor`,
-                      }}
-                    />
-                  ))}
+                  {!performanceSettings.disableParticles &&
+                    [...Array(12)].map((_, i) => (
+                      <div
+                        key={`desktop-orb-${i}`}
+                        className="absolute rounded-full"
+                        style={{
+                          left: `${8 + ((i * 7) % 84)}%`,
+                          top: `${12 + ((i * 11) % 76)}%`,
+                          width: `${6 + (i % 4) * 2}px`,
+                          height: `${6 + (i % 4) * 2}px`,
+                          background: [
+                            "radial-gradient(circle, rgba(34, 197, 94, 0.9) 0%, rgba(34, 197, 94, 0.2) 60%, transparent 80%)",
+                            "radial-gradient(circle, rgba(59, 130, 246, 0.9) 0%, rgba(59, 130, 246, 0.2) 60%, transparent 80%)",
+                            "radial-gradient(circle, rgba(147, 51, 234, 0.9) 0%, rgba(147, 51, 234, 0.2) 60%, transparent 80%)",
+                            "radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(236, 72, 153, 0.2) 60%, transparent 80%)",
+                            "radial-gradient(circle, rgba(6, 182, 212, 0.9) 0%, rgba(6, 182, 212, 0.2) 60%, transparent 80%)",
+                            "radial-gradient(circle, rgba(245, 158, 11, 0.9) 0%, rgba(245, 158, 11, 0.2) 60%, transparent 80%)",
+                          ][i % 6],
+                          animation: `desktop-float-${(i % 4) + 1} ${4 + (i % 3)}s ease-in-out infinite ${i * 0.3}s`,
+                          filter: `blur(${1 + (i % 2) * 0.5}px)`,
+                          boxShadow: `0 0 ${12 + (i % 3) * 6}px currentColor`,
+                        }}
+                      />
+                    ))}
                 </div>
 
                 {/* Pulsing Corner Accents - Desktop Enhanced */}
@@ -3074,46 +3317,46 @@ export default function Index() {
                         height: `${3 + (i % 4)}px`,
                         background: (() => {
                           if (isPinkActive) {
-                          const pinkPalettes = [
-                            `radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(244, 114, 182, 0.5) 70%, transparent 90%)`, // Pink
-                            `radial-gradient(circle, rgba(244, 114, 182, 0.8) 0%, rgba(251, 113, 133, 0.4) 70%, transparent 90%)`, // Light Pink
-                            `radial-gradient(circle, rgba(251, 113, 133, 0.8) 0%, rgba(236, 72, 153, 0.4) 70%, transparent 90%)`, // Rose Pink
-                            `radial-gradient(circle, rgba(190, 24, 93, 0.8) 0%, rgba(244, 114, 182, 0.4) 70%, transparent 90%)`, // Dark Pink
-                            `radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(190, 24, 93, 0.5) 70%, transparent 90%)`, // Pink-Dark Pink
-                            `radial-gradient(circle, rgba(244, 114, 182, 0.8) 0%, rgba(236, 72, 153, 0.4) 70%, transparent 90%)`, // Light-Pink Mix
-                          ];
-                          return pinkPalettes[i % pinkPalettes.length];
-                        } else {
-                          const colorPalettes = [
-                            `radial-gradient(circle, rgba(255, 100, 200, 0.8) 0%, rgba(255, 150, 100, 0.4) 70%, transparent 90%)`, // Pink-Orange
-                            `radial-gradient(circle, rgba(100, 255, 150, 0.8) 0%, rgba(100, 200, 255, 0.4) 70%, transparent 90%)`, // Green-Blue
-                            `radial-gradient(circle, rgba(200, 100, 255, 0.8) 0%, rgba(255, 200, 100, 0.4) 70%, transparent 90%)`, // Purple-Yellow
-                            `radial-gradient(circle, rgba(100, 200, 255, 0.8) 0%, rgba(200, 255, 150, 0.4) 70%, transparent 90%)`, // Blue-Green
-                            `radial-gradient(circle, rgba(255, 200, 100, 0.8) 0%, rgba(200, 100, 255, 0.4) 70%, transparent 90%)`, // Orange-Purple
-                            `radial-gradient(circle, rgba(255, 150, 200, 0.8) 0%, rgba(150, 255, 200, 0.4) 70%, transparent 90%)`, // Pink-Mint
-                          ];
-                          return colorPalettes[i % colorPalettes.length];
-                        }
-                      })(),
-                      animation: isScrollingActive
-                        ? "none"
-                        : `gentleFloat ${4 + (i % 3)}s ease-in-out infinite ${i * 0.4}s, sparkle ${8 + (i % 4)}s ease-in-out infinite ${i * 0.5}s`,
-                      willChange: isScrollingActive ? "auto" : "transform",
-                      transform: `translateZ(0) scale(${0.8 + (i % 2) * 0.4})`,
-                      filter: `drop-shadow(0 0 4px currentColor) blur(0.5px)`,
-                      boxShadow: `0 0 ${4 + (i % 3) * 2}px rgba(255, 255, 255, 0.3)`,
-                    }}
-                    initial={{ scale: 0, rotate: 0 }}
-                    animate={{ scale: 1, rotate: 360 }}
-                    transition={{
-                      duration: 0.8,
-                      delay: i * 0.05,
-                      ease: "backOut",
-                      type: "spring",
-                      stiffness: 200,
-                    }}
-                  />
-                ))}
+                            const pinkPalettes = [
+                              `radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(244, 114, 182, 0.5) 70%, transparent 90%)`, // Pink
+                              `radial-gradient(circle, rgba(244, 114, 182, 0.8) 0%, rgba(251, 113, 133, 0.4) 70%, transparent 90%)`, // Light Pink
+                              `radial-gradient(circle, rgba(251, 113, 133, 0.8) 0%, rgba(236, 72, 153, 0.4) 70%, transparent 90%)`, // Rose Pink
+                              `radial-gradient(circle, rgba(190, 24, 93, 0.8) 0%, rgba(244, 114, 182, 0.4) 70%, transparent 90%)`, // Dark Pink
+                              `radial-gradient(circle, rgba(236, 72, 153, 0.9) 0%, rgba(190, 24, 93, 0.5) 70%, transparent 90%)`, // Pink-Dark Pink
+                              `radial-gradient(circle, rgba(244, 114, 182, 0.8) 0%, rgba(236, 72, 153, 0.4) 70%, transparent 90%)`, // Light-Pink Mix
+                            ];
+                            return pinkPalettes[i % pinkPalettes.length];
+                          } else {
+                            const colorPalettes = [
+                              `radial-gradient(circle, rgba(255, 100, 200, 0.8) 0%, rgba(255, 150, 100, 0.4) 70%, transparent 90%)`, // Pink-Orange
+                              `radial-gradient(circle, rgba(100, 255, 150, 0.8) 0%, rgba(100, 200, 255, 0.4) 70%, transparent 90%)`, // Green-Blue
+                              `radial-gradient(circle, rgba(200, 100, 255, 0.8) 0%, rgba(255, 200, 100, 0.4) 70%, transparent 90%)`, // Purple-Yellow
+                              `radial-gradient(circle, rgba(100, 200, 255, 0.8) 0%, rgba(200, 255, 150, 0.4) 70%, transparent 90%)`, // Blue-Green
+                              `radial-gradient(circle, rgba(255, 200, 100, 0.8) 0%, rgba(200, 100, 255, 0.4) 70%, transparent 90%)`, // Orange-Purple
+                              `radial-gradient(circle, rgba(255, 150, 200, 0.8) 0%, rgba(150, 255, 200, 0.4) 70%, transparent 90%)`, // Pink-Mint
+                            ];
+                            return colorPalettes[i % colorPalettes.length];
+                          }
+                        })(),
+                        animation: isScrollingActive
+                          ? "none"
+                          : `gentleFloat ${4 + (i % 3)}s ease-in-out infinite ${i * 0.4}s, sparkle ${8 + (i % 4)}s ease-in-out infinite ${i * 0.5}s`,
+                        willChange: isScrollingActive ? "auto" : "transform",
+                        transform: `translateZ(0) scale(${0.8 + (i % 2) * 0.4})`,
+                        filter: `drop-shadow(0 0 4px currentColor) blur(0.5px)`,
+                        boxShadow: `0 0 ${4 + (i % 3) * 2}px rgba(255, 255, 255, 0.3)`,
+                      }}
+                      initial={{ scale: 0, rotate: 0 }}
+                      animate={{ scale: 1, rotate: 360 }}
+                      transition={{
+                        duration: 0.8,
+                        delay: i * 0.05,
+                        ease: "backOut",
+                        type: "spring",
+                        stiffness: 200,
+                      }}
+                    />
+                  ))}
                 </motion.div>
               )}
 
@@ -3223,12 +3466,14 @@ export default function Index() {
                     className="absolute inset-0 rounded-full pointer-events-none transition-all duration-300"
                     style={{
                       // Static subtle border - no mouse-driven gradient
-                      background: "conic-gradient(from 0deg, rgba(255, 255, 255, 0.08) 0deg, rgba(255, 255, 255, 0.04) 360deg)",
+                      background:
+                        "conic-gradient(from 0deg, rgba(255, 255, 255, 0.08) 0deg, rgba(255, 255, 255, 0.04) 360deg)",
                       padding: "2px",
                       borderRadius: "inherit",
                       mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                       maskComposite: "xor",
-                      WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                      WebkitMask:
+                        "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                       WebkitMaskComposite: "xor",
                     }}
                   />
@@ -3819,13 +4064,20 @@ export default function Index() {
                           }
                         >
                           {/* Warm glow text with iOS-inspired styling */}
-                          <div aria-label="Development services" role="text" className="inline-block">
+                          <div
+                            aria-label="Development services"
+                            role="text"
+                            className="inline-block"
+                          >
                             {"Development services".split("").map((ch, i) => (
                               <span
                                 key={i}
                                 aria-hidden="true"
                                 className="inline-block relative warm-glow-text animate-warm-glow-pulse animate-wavy-text"
-                                  style={{ animationDelay: `${i * 0.06}s`, animationDuration: "2s" }}
+                                style={{
+                                  animationDelay: `${i * 0.06}s`,
+                                  animationDuration: "2s",
+                                }}
                               >
                                 {ch === " " ? "\u00A0" : ch}
                               </span>
@@ -3978,7 +4230,11 @@ export default function Index() {
               data-section="about"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 1 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 1
+                    ? "block"
+                    : "none",
               }}
             >
               <AboutUsSection
@@ -3993,7 +4249,11 @@ export default function Index() {
               data-section="what-we-do"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 2 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 2
+                    ? "block"
+                    : "none",
               }}
             >
               <WhatWeDoSection
@@ -4008,7 +4268,11 @@ export default function Index() {
               data-section="services"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 3 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 3
+                    ? "block"
+                    : "none",
               }}
             >
               <ServicesSection
@@ -4023,7 +4287,11 @@ export default function Index() {
               data-section="portfolio"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 4 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 4
+                    ? "block"
+                    : "none",
               }}
             >
               <PortfolioSection
@@ -4038,7 +4306,11 @@ export default function Index() {
               data-section="pricing"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 5 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 5
+                    ? "block"
+                    : "none",
               }}
             >
               <PricingSection
@@ -4053,13 +4325,18 @@ export default function Index() {
               data-section="contact"
               className={`${isMobileMenuOpen ? "blur-sm" : ""} overflow-y-auto h-screen`}
               style={{
-                display: isStackedFlow ? "block" : currentSection === 6 ? "block" : "none",
+                display: isStackedFlow
+                  ? "block"
+                  : currentSection === 6
+                    ? "block"
+                    : "none",
               }}
             >
               <ContactUsSection
                 ref={(el) => (sectionsRef.current[6] = el!)}
                 theme={theme}
                 isVisible={currentSection === 6}
+                setShowResultModal={setShowResultModal}
               />
             </motion.div>
           </div>
@@ -4088,12 +4365,14 @@ export default function Index() {
                 className="absolute inset-0 rounded-full pointer-events-none transition-all duration-300"
                 style={{
                   // Static subtle border - no mouse-driven gradient
-                  background: "conic-gradient(from 0deg, rgba(255, 255, 255, 0.06) 0deg, rgba(255, 255, 255, 0.03) 360deg)",
+                  background:
+                    "conic-gradient(from 0deg, rgba(255, 255, 255, 0.06) 0deg, rgba(255, 255, 255, 0.03) 360deg)",
                   padding: "2px",
                   borderRadius: "inherit",
                   mask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                   maskComposite: "xor",
-                  WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+                  WebkitMask:
+                    "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                   WebkitMaskComposite: "xor",
                 }}
               />
@@ -6219,6 +6498,11 @@ function OrbFloatingButton({
 interface SectionProps {
   theme: "light" | "dark";
   isVisible: boolean;
+  setShowResultModal?: (state: {
+    open: boolean;
+    success: boolean;
+    message?: string | null;
+  }) => void;
 }
 
 const AboutUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
@@ -6911,7 +7195,9 @@ const AboutUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
                   theme === "light" ? "text-gray-900" : "text-white"
                 }`}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse">About Us</span>
+                <span className="warm-glow-text animate-warm-glow-pulse">
+                  About Us
+                </span>
 
                 {/* Optimized sparkles for better performance */}
                 {[
@@ -8073,7 +8359,9 @@ const WhatWeDoSection = React.forwardRef<HTMLDivElement, WhatWeDoSectionProps>(
                 theme === "light" ? "text-gray-900" : "text-white"
               }`}
             >
-              <span className="warm-glow-text animate-warm-glow-pulse">Our Process</span>
+              <span className="warm-glow-text animate-warm-glow-pulse">
+                Our Process
+              </span>
             </h1>
 
             <motion.div
@@ -8092,7 +8380,8 @@ const WhatWeDoSection = React.forwardRef<HTMLDivElement, WhatWeDoSectionProps>(
                 We deliver comprehensive digital solutions through strategic
                 innovation, cutting-edge technology, and meticulous execution,
                 transforming your business vision into powerful, scalable
-                applications that drive measurable results and sustainable growth
+                applications that drive measurable results and sustainable
+                growth
               </span>
             </motion.div>
           </motion.div>
@@ -8376,7 +8665,7 @@ const ServiceCard = ({
     }}
   >
     {/* Main Card Container */}
-  <div className="relative h-full min-h-[150px] sm:min-h-[170px] lg:min-h-[190px]">
+    <div className="relative h-full min-h-[150px] sm:min-h-[170px] lg:min-h-[190px]">
       {/* Outer Glow Effect */}
       <div
         className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-all duration-500 blur-xl"
@@ -8425,9 +8714,9 @@ const ServiceCard = ({
         </div>
 
         {/* Content Container */}
-  <div className="relative z-10 h-full flex flex-col p-3 sm:p-3.5 lg:p-4">
+        <div className="relative z-10 h-full flex flex-col p-3 sm:p-3.5 lg:p-4">
           {/* Icon Section */}
-              <div className="flex justify-center mb-3">
+          <div className="flex justify-center mb-3">
             <motion.div
               className="relative"
               whileHover={{
@@ -9121,7 +9410,9 @@ const ServicesSection = React.forwardRef<HTMLDivElement, SectionProps>(
                   theme === "light" ? "text-gray-900" : "text-white"
                 }`}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse">Services</span>
+                <span className="warm-glow-text animate-warm-glow-pulse">
+                  Services
+                </span>
 
                 {/* Optimized sparkles for better performance */}
                 {[
@@ -9748,7 +10039,9 @@ const PricingSection = React.forwardRef<HTMLDivElement, SectionProps>(
                 }`}
                 style={{ transform: "translateY(-50px)" }}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse">Pricing</span>
+                <span className="warm-glow-text animate-warm-glow-pulse">
+                  Pricing
+                </span>
 
                 {/* Optimized sparkles for better performance */}
                 {[
@@ -9846,7 +10139,9 @@ const PricingSection = React.forwardRef<HTMLDivElement, SectionProps>(
                     className={`relative inline-block ${theme === "light" ? "text-gray-900" : "text-white"}`}
                     style={{}}
                   >
-                    <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">Choose Your Perfect Plan</span>
+                    <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">
+                      Choose Your Perfect Plan
+                    </span>
 
                     {/* Sparkles for subtitle */}
                     {[
@@ -10058,9 +10353,12 @@ const PricingSection = React.forwardRef<HTMLDivElement, SectionProps>(
                             <motion.button
                               onClick={() => {
                                 // Use the global scroll event for consistency
-                                const event = new CustomEvent("scrollToSection", {
-                                  detail: 6 // Contact section index
-                                });
+                                const event = new CustomEvent(
+                                  "scrollToSection",
+                                  {
+                                    detail: 6, // Contact section index
+                                  },
+                                );
                                 window.dispatchEvent(event);
                               }}
                               className={`w-full py-3 px-4 rounded-lg font-bold text-white bg-gradient-to-r ${plan.color} shadow-lg transition-all duration-300 hover:shadow-xl`}
@@ -10319,361 +10617,365 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
           {/* Swimming Fish Varieties (disabled on desktop) */}
           {screenSize !== "desktop" && (
             <div className="absolute inset-0">
-            {/* Clownfish */}
-            {[
-              ...Array(
-                screenSize === "mobile" ? 1 : screenSize === "tablet" ? 2 : 3,
-              ),
-            ].map((_, i) => (
-              <motion.div
-                key={`clownfish-${i}`}
-                className="absolute ocean-element"
-                style={{
-                  left: "-15%",
-                  top: `${20 + i * (screenSize === "mobile" ? 20 : 15)}%`,
-                }}
-                animate={
-                  prefersReducedMotion
-                    ? {}
-                    : {
-                        x: [0, window.innerWidth * 1.15],
-                        y: [
-                          0,
-                          Math.sin(i) * (screenSize === "mobile" ? 15 : 25),
-                          0,
-                        ],
-                      }
-                }
-                transition={
-                  prefersReducedMotion
-                    ? {}
-                    : {
-                        duration: 15 + (i % 3) * 2,
-                        repeat: Infinity,
-                        delay: i * 3,
-                        ease: "linear",
-                      }
-                }
-              >
-                <div
-                  className="relative"
+              {/* Clownfish */}
+              {[
+                ...Array(
+                  screenSize === "mobile" ? 1 : screenSize === "tablet" ? 2 : 3,
+                ),
+              ].map((_, i) => (
+                <motion.div
+                  key={`clownfish-${i}`}
+                  className="absolute ocean-element"
                   style={{
-                    width: `${screenSize === "mobile" ? 25 : 35}px`,
-                    height: `${screenSize === "mobile" ? 15 : 20}px`,
+                    left: "-15%",
+                    top: `${20 + i * (screenSize === "mobile" ? 20 : 15)}%`,
                   }}
+                  animate={
+                    prefersReducedMotion
+                      ? {}
+                      : {
+                          x: [0, window.innerWidth * 1.15],
+                          y: [
+                            0,
+                            Math.sin(i) * (screenSize === "mobile" ? 15 : 25),
+                            0,
+                          ],
+                        }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? {}
+                      : {
+                          duration: 15 + (i % 3) * 2,
+                          repeat: Infinity,
+                          delay: i * 3,
+                          ease: "linear",
+                        }
+                  }
                 >
-                  {/* Clownfish Body - Orange with blue tint */}
                   <div
-                    className="absolute"
+                    className="relative"
                     style={{
-                      left: "0%",
-                      width: "75%",
-                      height: "100%",
-                      background:
-                        "linear-gradient(90deg, rgba(255, 165, 0, 0.9) 0%, rgba(59, 130, 246, 0.7) 50%, rgba(255, 140, 0, 0.8) 100%)",
-                      borderRadius: "40% 60% 60% 40%",
-                      boxShadow: "0 0 6px rgba(59, 130, 246, 0.5)",
+                      width: `${screenSize === "mobile" ? 25 : 35}px`,
+                      height: `${screenSize === "mobile" ? 15 : 20}px`,
                     }}
-                  />
-                  {/* White Stripes */}
-                  <div
-                    className="absolute"
-                    style={{
-                      left: "15%",
-                      top: "10%",
-                      width: "15%",
-                      height: "80%",
-                      background: "rgba(255, 255, 255, 0.9)",
-                      borderRadius: "20%",
-                    }}
-                  />
-                  <div
-                    className="absolute"
-                    style={{
-                      left: "40%",
-                      top: "15%",
-                      width: "12%",
-                      height: "70%",
-                      background: "rgba(255, 255, 255, 0.8)",
-                      borderRadius: "20%",
-                    }}
-                  />
-                  {/* Tail */}
-                  <div
-                    className="absolute top-1/2 transform -translate-y-1/2"
-                    style={{
-                      right: "0px",
-                      width: "0",
-                      height: "0",
-                      borderLeft: `${screenSize === "mobile" ? 10 : 14}px solid rgba(59, 130, 246, 0.8)`,
-                      borderTop: `${screenSize === "mobile" ? 8 : 10}px solid transparent`,
-                      borderBottom: `${screenSize === "mobile" ? 8 : 10}px solid transparent`,
-                    }}
-                  />
-                  {/* Eye */}
-                  <div
-                    className="absolute rounded-full"
-                    style={{
-                      left: "8%",
-                      top: "25%",
-                      width: `${screenSize === "mobile" ? 4 : 5}px`,
-                      height: `${screenSize === "mobile" ? 4 : 5}px`,
-                      background: "rgba(255, 255, 255, 0.95)",
-                      border: "1px solid rgba(0, 0, 0, 0.4)",
-                    }}
-                  />
-                  <div
-                    className="absolute rounded-full"
-                    style={{
-                      left: "9%",
-                      top: "27%",
-                      width: `${screenSize === "mobile" ? 2 : 3}px`,
-                      height: `${screenSize === "mobile" ? 2 : 3}px`,
-                      background: "rgba(0, 0, 0, 0.8)",
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
+                  >
+                    {/* Clownfish Body - Orange with blue tint */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "0%",
+                        width: "75%",
+                        height: "100%",
+                        background:
+                          "linear-gradient(90deg, rgba(255, 165, 0, 0.9) 0%, rgba(59, 130, 246, 0.7) 50%, rgba(255, 140, 0, 0.8) 100%)",
+                        borderRadius: "40% 60% 60% 40%",
+                        boxShadow: "0 0 6px rgba(59, 130, 246, 0.5)",
+                      }}
+                    />
+                    {/* White Stripes */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "15%",
+                        top: "10%",
+                        width: "15%",
+                        height: "80%",
+                        background: "rgba(255, 255, 255, 0.9)",
+                        borderRadius: "20%",
+                      }}
+                    />
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "40%",
+                        top: "15%",
+                        width: "12%",
+                        height: "70%",
+                        background: "rgba(255, 255, 255, 0.8)",
+                        borderRadius: "20%",
+                      }}
+                    />
+                    {/* Tail */}
+                    <div
+                      className="absolute top-1/2 transform -translate-y-1/2"
+                      style={{
+                        right: "0px",
+                        width: "0",
+                        height: "0",
+                        borderLeft: `${screenSize === "mobile" ? 10 : 14}px solid rgba(59, 130, 246, 0.8)`,
+                        borderTop: `${screenSize === "mobile" ? 8 : 10}px solid transparent`,
+                        borderBottom: `${screenSize === "mobile" ? 8 : 10}px solid transparent`,
+                      }}
+                    />
+                    {/* Eye */}
+                    <div
+                      className="absolute rounded-full"
+                      style={{
+                        left: "8%",
+                        top: "25%",
+                        width: `${screenSize === "mobile" ? 4 : 5}px`,
+                        height: `${screenSize === "mobile" ? 4 : 5}px`,
+                        background: "rgba(255, 255, 255, 0.95)",
+                        border: "1px solid rgba(0, 0, 0, 0.4)",
+                      }}
+                    />
+                    <div
+                      className="absolute rounded-full"
+                      style={{
+                        left: "9%",
+                        top: "27%",
+                        width: `${screenSize === "mobile" ? 2 : 3}px`,
+                        height: `${screenSize === "mobile" ? 2 : 3}px`,
+                        background: "rgba(0, 0, 0, 0.8)",
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              ))}
 
-            {/* Blue Tang Fish */}
-            {[
-              ...Array(
-                screenSize === "mobile" ? 1 : screenSize === "tablet" ? 2 : 3,
-              ),
-            ].map((_, i) => (
-              <motion.div
-                key={`tang-${i}`}
-                className="absolute"
-                style={{
-                  left: "-12%",
-                  top: `${35 + i * (screenSize === "mobile" ? 18 : 12)}%`,
-                }}
-                animate={{
-                  x: [0, window.innerWidth * 1.12],
-                  y: [
-                    0,
-                    -Math.sin(i + 1) * (screenSize === "mobile" ? 20 : 30),
-                    0,
-                  ],
-                }}
-                transition={{
-                  duration: 18 + (i % 4) * 2,
-                  repeat: Infinity,
-                  delay: i * 4 + 1,
-                  ease: "linear",
-                }}
-              >
-                <div
-                  className="relative"
+              {/* Blue Tang Fish */}
+              {[
+                ...Array(
+                  screenSize === "mobile" ? 1 : screenSize === "tablet" ? 2 : 3,
+                ),
+              ].map((_, i) => (
+                <motion.div
+                  key={`tang-${i}`}
+                  className="absolute"
                   style={{
-                    width: `${screenSize === "mobile" ? 22 : 32}px`,
-                    height: `${screenSize === "mobile" ? 18 : 25}px`,
+                    left: "-12%",
+                    top: `${35 + i * (screenSize === "mobile" ? 18 : 12)}%`,
+                  }}
+                  animate={{
+                    x: [0, window.innerWidth * 1.12],
+                    y: [
+                      0,
+                      -Math.sin(i + 1) * (screenSize === "mobile" ? 20 : 30),
+                      0,
+                    ],
+                  }}
+                  transition={{
+                    duration: 18 + (i % 4) * 2,
+                    repeat: Infinity,
+                    delay: i * 4 + 1,
+                    ease: "linear",
                   }}
                 >
-                  {/* Tang Body */}
                   <div
-                    className="absolute"
+                    className="relative"
                     style={{
-                      left: "0%",
-                      width: "70%",
-                      height: "100%",
-                      background:
-                        "linear-gradient(90deg, rgba(59, 130, 246, 0.95) 0%, rgba(30, 144, 255, 0.9) 50%, rgba(0, 100, 200, 0.85) 100%)",
-                      borderRadius: "30% 50% 50% 30%",
-                      boxShadow: "0 0 8px rgba(59, 130, 246, 0.6)",
+                      width: `${screenSize === "mobile" ? 22 : 32}px`,
+                      height: `${screenSize === "mobile" ? 18 : 25}px`,
                     }}
-                  />
-                  {/* Dorsal Fin */}
-                  <div
-                    className="absolute"
-                    style={{
-                      left: "20%",
-                      top: "-30%",
-                      width: "40%",
-                      height: "40%",
-                      background:
-                        "linear-gradient(45deg, rgba(59, 130, 246, 0.8) 0%, rgba(147, 197, 253, 0.6) 100%)",
-                      borderRadius: "50% 50% 20% 20%",
-                      transform: "skewX(15deg)",
-                    }}
-                  />
-                  {/* Tail */}
-                  <div
-                    className="absolute top-1/2 transform -translate-y-1/2"
-                    style={{
-                      right: "0px",
-                      width: "0",
-                      height: "0",
-                      borderLeft: `${screenSize === "mobile" ? 12 : 16}px solid rgba(30, 144, 255, 0.8)`,
-                      borderTop: `${screenSize === "mobile" ? 10 : 13}px solid transparent`,
-                      borderBottom: `${screenSize === "mobile" ? 10 : 13}px solid transparent`,
-                    }}
-                  />
-                  {/* Eye */}
-                  <div
-                    className="absolute rounded-full"
-                    style={{
-                      left: "10%",
-                      top: "30%",
-                      width: `${screenSize === "mobile" ? 4 : 5}px`,
-                      height: `${screenSize === "mobile" ? 4 : 5}px`,
-                      background: "rgba(255, 255, 255, 0.95)",
-                      border: "1px solid rgba(0, 0, 0, 0.3)",
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
+                  >
+                    {/* Tang Body */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "0%",
+                        width: "70%",
+                        height: "100%",
+                        background:
+                          "linear-gradient(90deg, rgba(59, 130, 246, 0.95) 0%, rgba(30, 144, 255, 0.9) 50%, rgba(0, 100, 200, 0.85) 100%)",
+                        borderRadius: "30% 50% 50% 30%",
+                        boxShadow: "0 0 8px rgba(59, 130, 246, 0.6)",
+                      }}
+                    />
+                    {/* Dorsal Fin */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "20%",
+                        top: "-30%",
+                        width: "40%",
+                        height: "40%",
+                        background:
+                          "linear-gradient(45deg, rgba(59, 130, 246, 0.8) 0%, rgba(147, 197, 253, 0.6) 100%)",
+                        borderRadius: "50% 50% 20% 20%",
+                        transform: "skewX(15deg)",
+                      }}
+                    />
+                    {/* Tail */}
+                    <div
+                      className="absolute top-1/2 transform -translate-y-1/2"
+                      style={{
+                        right: "0px",
+                        width: "0",
+                        height: "0",
+                        borderLeft: `${screenSize === "mobile" ? 12 : 16}px solid rgba(30, 144, 255, 0.8)`,
+                        borderTop: `${screenSize === "mobile" ? 10 : 13}px solid transparent`,
+                        borderBottom: `${screenSize === "mobile" ? 10 : 13}px solid transparent`,
+                      }}
+                    />
+                    {/* Eye */}
+                    <div
+                      className="absolute rounded-full"
+                      style={{
+                        left: "10%",
+                        top: "30%",
+                        width: `${screenSize === "mobile" ? 4 : 5}px`,
+                        height: `${screenSize === "mobile" ? 4 : 5}px`,
+                        background: "rgba(255, 255, 255, 0.95)",
+                        border: "1px solid rgba(0, 0, 0, 0.3)",
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              ))}
 
-            {/* Angelfish */}
-            {[
-              ...Array(
-                screenSize === "mobile" ? 1 : screenSize === "tablet" ? 1 : 2,
-              ),
-            ].map((_, i) => (
-              <motion.div
-                key={`angel-${i}`}
-                className="absolute"
-                style={{
-                  left: "-10%",
-                  top: `${50 + i * (screenSize === "mobile" ? 25 : 20)}%`,
-                }}
-                animate={{
-                  x: [0, window.innerWidth * 1.1],
-                  y: [
-                    0,
-                    Math.cos(i + 2) * (screenSize === "mobile" ? 25 : 35),
-                    0,
-                  ],
-                }}
-                transition={{
-                  duration: 20 + (i % 3) * 3,
-                  repeat: Infinity,
-                  delay: i * 5 + 2,
-                  ease: "linear",
-                }}
-              >
-                <div
-                  className="relative"
+              {/* Angelfish */}
+              {[
+                ...Array(
+                  screenSize === "mobile" ? 1 : screenSize === "tablet" ? 1 : 2,
+                ),
+              ].map((_, i) => (
+                <motion.div
+                  key={`angel-${i}`}
+                  className="absolute"
                   style={{
-                    width: `${screenSize === "mobile" ? 20 : 28}px`,
-                    height: `${screenSize === "mobile" ? 25 : 35}px`,
+                    left: "-10%",
+                    top: `${50 + i * (screenSize === "mobile" ? 25 : 20)}%`,
+                  }}
+                  animate={{
+                    x: [0, window.innerWidth * 1.1],
+                    y: [
+                      0,
+                      Math.cos(i + 2) * (screenSize === "mobile" ? 25 : 35),
+                      0,
+                    ],
+                  }}
+                  transition={{
+                    duration: 20 + (i % 3) * 3,
+                    repeat: Infinity,
+                    delay: i * 5 + 2,
+                    ease: "linear",
                   }}
                 >
-                  {/* Angelfish Body */}
                   <div
-                    className="absolute"
+                    className="relative"
                     style={{
-                      left: "15%",
-                      top: "25%",
-                      width: "60%",
-                      height: "50%",
-                      background:
-                        "linear-gradient(90deg, rgba(173, 216, 230, 0.9) 0%, rgba(59, 130, 246, 0.8) 50%, rgba(25, 118, 210, 0.7) 100%)",
-                      borderRadius: "20% 40% 60% 40%",
-                      boxShadow: "0 0 6px rgba(59, 130, 246, 0.5)",
+                      width: `${screenSize === "mobile" ? 20 : 28}px`,
+                      height: `${screenSize === "mobile" ? 25 : 35}px`,
                     }}
-                  />
-                  {/* Top Fin */}
-                  <div
-                    className="absolute"
-                    style={{
-                      left: "30%",
-                      top: "0%",
-                      width: "30%",
-                      height: "30%",
-                      background:
-                        "linear-gradient(45deg, rgba(59, 130, 246, 0.7) 0%, rgba(147, 197, 253, 0.5) 100%)",
-                      borderRadius: "0% 100% 0% 0%",
-                      transform: "skewX(20deg)",
-                    }}
-                  />
-                  {/* Bottom Fin */}
-                  <div
-                    className="absolute"
-                    style={{
-                      left: "30%",
-                      bottom: "0%",
-                      width: "30%",
-                      height: "30%",
-                      background:
-                        "linear-gradient(-45deg, rgba(59, 130, 246, 0.7) 0%, rgba(147, 197, 253, 0.5) 100%)",
-                      borderRadius: "0% 0% 100% 0%",
-                      transform: "skewX(-20deg)",
-                    }}
-                  />
-                  {/* Tail */}
-                  <div
-                    className="absolute top-1/2 transform -translate-y-1/2"
-                    style={{
-                      right: "0px",
-                      width: "0",
-                      height: "0",
-                      borderLeft: `${screenSize === "mobile" ? 8 : 11}px solid rgba(59, 130, 246, 0.7)`,
-                      borderTop: `${screenSize === "mobile" ? 8 : 11}px solid transparent`,
-                      borderBottom: `${screenSize === "mobile" ? 8 : 11}px solid transparent`,
-                    }}
-                  />
-                  {/* Eye */}
-                  <div
-                    className="absolute rounded-full"
-                    style={{
-                      left: "20%",
-                      top: "35%",
-                      width: `${screenSize === "mobile" ? 3 : 4}px`,
-                      height: `${screenSize === "mobile" ? 3 : 4}px`,
-                      background: "rgba(255, 255, 255, 0.9)",
-                      border: "1px solid rgba(0, 0, 0, 0.4)",
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
+                  >
+                    {/* Angelfish Body */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "15%",
+                        top: "25%",
+                        width: "60%",
+                        height: "50%",
+                        background:
+                          "linear-gradient(90deg, rgba(173, 216, 230, 0.9) 0%, rgba(59, 130, 246, 0.8) 50%, rgba(25, 118, 210, 0.7) 100%)",
+                        borderRadius: "20% 40% 60% 40%",
+                        boxShadow: "0 0 6px rgba(59, 130, 246, 0.5)",
+                      }}
+                    />
+                    {/* Top Fin */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "30%",
+                        top: "0%",
+                        width: "30%",
+                        height: "30%",
+                        background:
+                          "linear-gradient(45deg, rgba(59, 130, 246, 0.7) 0%, rgba(147, 197, 253, 0.5) 100%)",
+                        borderRadius: "0% 100% 0% 0%",
+                        transform: "skewX(20deg)",
+                      }}
+                    />
+                    {/* Bottom Fin */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "30%",
+                        bottom: "0%",
+                        width: "30%",
+                        height: "30%",
+                        background:
+                          "linear-gradient(-45deg, rgba(59, 130, 246, 0.7) 0%, rgba(147, 197, 253, 0.5) 100%)",
+                        borderRadius: "0% 0% 100% 0%",
+                        transform: "skewX(-20deg)",
+                      }}
+                    />
+                    {/* Tail */}
+                    <div
+                      className="absolute top-1/2 transform -translate-y-1/2"
+                      style={{
+                        right: "0px",
+                        width: "0",
+                        height: "0",
+                        borderLeft: `${screenSize === "mobile" ? 8 : 11}px solid rgba(59, 130, 246, 0.7)`,
+                        borderTop: `${screenSize === "mobile" ? 8 : 11}px solid transparent`,
+                        borderBottom: `${screenSize === "mobile" ? 8 : 11}px solid transparent`,
+                      }}
+                    />
+                    {/* Eye */}
+                    <div
+                      className="absolute rounded-full"
+                      style={{
+                        left: "20%",
+                        top: "35%",
+                        width: `${screenSize === "mobile" ? 3 : 4}px`,
+                        height: `${screenSize === "mobile" ? 3 : 4}px`,
+                        background: "rgba(255, 255, 255, 0.9)",
+                        border: "1px solid rgba(0, 0, 0, 0.4)",
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              ))}
 
-            {/* Small School Fish */}
-            {[
-              ...Array(
-                screenSize === "mobile" ? 4 : screenSize === "tablet" ? 6 : 10,
-              ),
-            ].map((_, i) => (
-              <motion.div
-                key={`school-fish-${i}`}
-                className="absolute"
-                style={{
-                  left: "-8%",
-                  top: `${10 + i * 5}%`,
-                }}
-                animate={{
-                  x: [0, window.innerWidth * 1.08],
-                  y: [
-                    0,
-                    Math.sin(i * 0.5) * (screenSize === "mobile" ? 10 : 15),
-                    0,
-                  ],
-                }}
-                transition={{
-                  duration: 10 + (i % 2),
-                  repeat: Infinity,
-                  delay: (i * 0.3) % 4,
-                  ease: "linear",
-                }}
-              >
-                <div
-                  className="relative"
+              {/* Small School Fish */}
+              {[
+                ...Array(
+                  screenSize === "mobile"
+                    ? 4
+                    : screenSize === "tablet"
+                      ? 6
+                      : 10,
+                ),
+              ].map((_, i) => (
+                <motion.div
+                  key={`school-fish-${i}`}
+                  className="absolute"
                   style={{
-                    width: `${screenSize === "mobile" ? 12 : 16}px`,
-                    height: `${screenSize === "mobile" ? 8 : 10}px`,
+                    left: "-8%",
+                    top: `${10 + i * 5}%`,
+                  }}
+                  animate={{
+                    x: [0, window.innerWidth * 1.08],
+                    y: [
+                      0,
+                      Math.sin(i * 0.5) * (screenSize === "mobile" ? 10 : 15),
+                      0,
+                    ],
+                  }}
+                  transition={{
+                    duration: 10 + (i % 2),
+                    repeat: Infinity,
+                    delay: (i * 0.3) % 4,
+                    ease: "linear",
                   }}
                 >
-                  {/* Small Fish Body */}
                   <div
-                    className="absolute"
+                    className="relative"
                     style={{
-                      left: "0%",
-                      width: "75%",
-                      height: "100%",
-                      background: `linear-gradient(90deg,
+                      width: `${screenSize === "mobile" ? 12 : 16}px`,
+                      height: `${screenSize === "mobile" ? 8 : 10}px`,
+                    }}
+                  >
+                    {/* Small Fish Body */}
+                    <div
+                      className="absolute"
+                      style={{
+                        left: "0%",
+                        width: "75%",
+                        height: "100%",
+                        background: `linear-gradient(90deg,
                         rgba(${
                           [
                             "100, 149, 237", // Cornflower blue
@@ -10683,36 +10985,36 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
                           ][i % 4]
                         }, 0.8) 0%,
                         rgba(59, 130, 246, 0.6) 100%)`,
-                      borderRadius: "30% 50% 50% 30%",
-                      boxShadow: "0 0 4px rgba(59, 130, 246, 0.4)",
-                    }}
-                  />
-                  {/* Small Tail */}
-                  <div
-                    className="absolute top-1/2 transform -translate-y-1/2"
-                    style={{
-                      right: "0px",
-                      width: "0",
-                      height: "0",
-                      borderLeft: `${screenSize === "mobile" ? 5 : 7}px solid rgba(59, 130, 246, 0.7)`,
-                      borderTop: `${screenSize === "mobile" ? 4 : 5}px solid transparent`,
-                      borderBottom: `${screenSize === "mobile" ? 4 : 5}px solid transparent`,
-                    }}
-                  />
-                  {/* Small Eye */}
-                  <div
-                    className="absolute rounded-full"
-                    style={{
-                      left: "12%",
-                      top: "30%",
-                      width: `${screenSize === "mobile" ? 2 : 3}px`,
-                      height: `${screenSize === "mobile" ? 2 : 3}px`,
-                      background: "rgba(255, 255, 255, 0.9)",
-                    }}
-                  />
-                </div>
-              </motion.div>
-            ))}
+                        borderRadius: "30% 50% 50% 30%",
+                        boxShadow: "0 0 4px rgba(59, 130, 246, 0.4)",
+                      }}
+                    />
+                    {/* Small Tail */}
+                    <div
+                      className="absolute top-1/2 transform -translate-y-1/2"
+                      style={{
+                        right: "0px",
+                        width: "0",
+                        height: "0",
+                        borderLeft: `${screenSize === "mobile" ? 5 : 7}px solid rgba(59, 130, 246, 0.7)`,
+                        borderTop: `${screenSize === "mobile" ? 4 : 5}px solid transparent`,
+                        borderBottom: `${screenSize === "mobile" ? 4 : 5}px solid transparent`,
+                      }}
+                    />
+                    {/* Small Eye */}
+                    <div
+                      className="absolute rounded-full"
+                      style={{
+                        left: "12%",
+                        top: "30%",
+                        width: `${screenSize === "mobile" ? 2 : 3}px`,
+                        height: `${screenSize === "mobile" ? 2 : 3}px`,
+                        background: "rgba(255, 255, 255, 0.9)",
+                      }}
+                    />
+                  </div>
+                </motion.div>
+              ))}
             </div>
           )}
 
@@ -10797,75 +11099,75 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
           {/* Floating Jellyfish (disabled on desktop) */}
           {screenSize !== "desktop" && (
             <div className="absolute inset-0">
-            {[
-              ...Array(
-                screenSize === "mobile" ? 4 : screenSize === "tablet" ? 6 : 8,
-              ),
-            ].map((_, i) => (
-              <motion.div
-                key={`jellyfish-${i}`}
-                className="absolute"
-                style={{
-                  left: `${5 + i * (screenSize === "mobile" ? 20 : 12)}%`,
-                  top: `${20 + ((i * 18) % 60)}%`,
-                }}
-                animate={{
-                  y: [-20, 20, -20],
-                  x: [-10, 10, -10],
-                  rotateZ: [-5, 5, -5],
-                }}
-                transition={{
-                  duration: 8 + (i % 3),
-                  repeat: Infinity,
-                  delay: i * 1.5,
-                  ease: "easeInOut",
-                }}
-              >
-                {/* Jellyfish Bell */}
-                <div
-                  className="relative"
+              {[
+                ...Array(
+                  screenSize === "mobile" ? 4 : screenSize === "tablet" ? 6 : 8,
+                ),
+              ].map((_, i) => (
+                <motion.div
+                  key={`jellyfish-${i}`}
+                  className="absolute"
                   style={{
-                    width: `${20 + (i % 3) * (screenSize === "mobile" ? 8 : 15)}px`,
-                    height: `${15 + (i % 3) * (screenSize === "mobile" ? 5 : 10)}px`,
-                    background:
-                      "radial-gradient(ellipse at center, rgba(34, 211, 238, 0.6) 0%, rgba(16, 185, 129, 0.4) 50%, rgba(6, 182, 212, 0.2) 80%, transparent)",
-                    borderRadius: "50% 50% 20% 20%",
-                    boxShadow:
-                      screenSize === "desktop"
-                        ? "0 0 20px rgba(34, 211, 238, 0.4)"
-                        : "0 0 10px rgba(34, 211, 238, 0.3)",
+                    left: `${5 + i * (screenSize === "mobile" ? 20 : 12)}%`,
+                    top: `${20 + ((i * 18) % 60)}%`,
+                  }}
+                  animate={{
+                    y: [-20, 20, -20],
+                    x: [-10, 10, -10],
+                    rotateZ: [-5, 5, -5],
+                  }}
+                  transition={{
+                    duration: 8 + (i % 3),
+                    repeat: Infinity,
+                    delay: i * 1.5,
+                    ease: "easeInOut",
                   }}
                 >
-                  {/* Tentacles */}
-                  {[...Array(screenSize === "mobile" ? 2 : 4)].map(
-                    (_, tentacleIndex) => (
-                      <motion.div
-                        key={`tentacle-${tentacleIndex}`}
-                        className="absolute"
-                        style={{
-                          left: `${20 + tentacleIndex * (screenSize === "mobile" ? 30 : 15)}%`,
-                          top: "100%",
-                          width: "2px",
-                          height: `${10 + (tentacleIndex % 2) * (screenSize === "mobile" ? 5 : 10)}px`,
-                          background:
-                            "linear-gradient(180deg, rgba(34, 211, 238, 0.8) 0%, rgba(16, 185, 129, 0.4) 50%, transparent 100%)",
-                          borderRadius: "0 0 50% 50%",
-                        }}
-                        animate={{
-                          rotateZ: [-10, 10, -10],
-                          scaleY: [1, 1.3, 1],
-                        }}
-                        transition={{
-                          duration: 2 + (tentacleIndex % 2),
-                          repeat: Infinity,
-                          delay: tentacleIndex * 0.2,
-                        }}
-                      />
-                    ),
-                  )}
-                </div>
-              </motion.div>
-            ))}
+                  {/* Jellyfish Bell */}
+                  <div
+                    className="relative"
+                    style={{
+                      width: `${20 + (i % 3) * (screenSize === "mobile" ? 8 : 15)}px`,
+                      height: `${15 + (i % 3) * (screenSize === "mobile" ? 5 : 10)}px`,
+                      background:
+                        "radial-gradient(ellipse at center, rgba(34, 211, 238, 0.6) 0%, rgba(16, 185, 129, 0.4) 50%, rgba(6, 182, 212, 0.2) 80%, transparent)",
+                      borderRadius: "50% 50% 20% 20%",
+                      boxShadow:
+                        screenSize === "desktop"
+                          ? "0 0 20px rgba(34, 211, 238, 0.4)"
+                          : "0 0 10px rgba(34, 211, 238, 0.3)",
+                    }}
+                  >
+                    {/* Tentacles */}
+                    {[...Array(screenSize === "mobile" ? 2 : 4)].map(
+                      (_, tentacleIndex) => (
+                        <motion.div
+                          key={`tentacle-${tentacleIndex}`}
+                          className="absolute"
+                          style={{
+                            left: `${20 + tentacleIndex * (screenSize === "mobile" ? 30 : 15)}%`,
+                            top: "100%",
+                            width: "2px",
+                            height: `${10 + (tentacleIndex % 2) * (screenSize === "mobile" ? 5 : 10)}px`,
+                            background:
+                              "linear-gradient(180deg, rgba(34, 211, 238, 0.8) 0%, rgba(16, 185, 129, 0.4) 50%, transparent 100%)",
+                            borderRadius: "0 0 50% 50%",
+                          }}
+                          animate={{
+                            rotateZ: [-10, 10, -10],
+                            scaleY: [1, 1.3, 1],
+                          }}
+                          transition={{
+                            duration: 2 + (tentacleIndex % 2),
+                            repeat: Infinity,
+                            delay: tentacleIndex * 0.2,
+                          }}
+                        />
+                      ),
+                    )}
+                  </div>
+                </motion.div>
+              ))}
             </div>
           )}
 
@@ -11303,7 +11605,9 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
               <h1
                 className={`font-poppins text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight relative mobile-lively-text ${theme === "light" ? "text-gray-900" : "text-white"}`}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse">Portfolio</span>
+                <span className="warm-glow-text animate-warm-glow-pulse">
+                  Portfolio
+                </span>
 
                 {/* Optimized sparkles for better performance */}
                 {[
@@ -11421,7 +11725,9 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
                     className={`relative inline-block ${theme === "light" ? "text-gray-900" : "text-white"}`}
                     style={{}}
                   >
-                    <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">Our Featured Work</span>
+                    <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">
+                      Our Featured Work
+                    </span>
 
                     {/* Sparkles for subtitle */}
                     {[
@@ -11765,9 +12071,9 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
                           <div className="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-blue-400/30 to-transparent" />
                         </div>
                       </div>
-                      </motion.div>
-                    ))}
-                  </motion.div>
+                    </motion.div>
+                  ))}
+                </motion.div>
               </div>
             </div>
           </motion.div>
@@ -11782,14 +12088,15 @@ const PortfolioSection = React.forwardRef<HTMLDivElement, SectionProps>(
 // ========================================
 
 const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
-  ({ theme, isVisible }, ref) => {
-      // Performance hook for conditional decorative rendering
-      const { shouldRenderParticles, performanceSettings } = usePerformanceOptimization();
+  ({ theme, isVisible, setShowResultModal }, ref) => {
+    // Performance hook for conditional decorative rendering
+    const { shouldRenderParticles, performanceSettings } =
+      usePerformanceOptimization();
 
     // Assign ID after component mounts
     useEffect(() => {
-      if (ref && 'current' in ref && ref.current) {
-        ref.current.id = 'contact-section';
+      if (ref && "current" in ref && ref.current) {
+        ref.current.id = "contact-section";
       }
     }, [ref]);
     const [formData, setFormData] = useState({
@@ -11825,12 +12132,6 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
 
     const [submitting, setSubmitting] = useState(false);
     const [submitMessage, setSubmitMessage] = useState<string | null>(null);
-    const [showResultModal, setShowResultModal] = useState<{
-      open: boolean;
-      success: boolean;
-      message?: string | null;
-    }>({ open: false, success: false, message: null });
-
     // Client-side cooldown to prevent rapid re-submissions (seconds)
     const [cooldownUntil, setCooldownUntil] = useState<number>(0);
     const COOLDOWN_SECONDS = 60; // 1 minute cooldown
@@ -11874,7 +12175,9 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
       };
 
       if (!isValidEmail(payload.email)) {
-        setSubmitMessage("Please provide a valid, non-disposable email address.");
+        setSubmitMessage(
+          "Please provide a valid, non-disposable email address.",
+        );
         return;
       }
 
@@ -11902,7 +12205,14 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         setShowResultModal({ open: true, success: true, message: successMsg });
         // set cooldown after successful submission
         setCooldownUntil(Date.now() + COOLDOWN_SECONDS * 1000);
-        setFormData({ firstName: "", lastName: "", email: "", interest: "", budget: "", description: "" });
+        setFormData({
+          firstName: "",
+          lastName: "",
+          email: "",
+          interest: "",
+          budget: "",
+          description: "",
+        });
         setSelectedInterest("");
         setSelectedBudget("");
       } catch (err: any) {
@@ -11966,157 +12276,163 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         <div className="absolute inset-0 overflow-hidden">
           {/* Twinkling Stars - Fixed positions */}
           <div className="absolute inset-0">
-            {(typeof shouldRenderParticles === 'function' ? shouldRenderParticles() : !performanceSettings.disableParticles) && [...Array(50)].map((_, i) => {
-              // Fixed positions for each star based on index
-              const positions = [
-                { x: 15, y: 20 },
-                { x: 85, y: 15 },
-                { x: 25, y: 75 },
-                { x: 70, y: 80 },
-                { x: 90, y: 45 },
-                { x: 10, y: 60 },
-                { x: 45, y: 10 },
-                { x: 60, y: 90 },
-                { x: 30, y: 30 },
-                { x: 75, y: 25 },
-                { x: 20, y: 85 },
-                { x: 95, y: 70 },
-                { x: 5, y: 40 },
-                { x: 55, y: 5 },
-                { x: 80, y: 55 },
-                { x: 40, y: 70 },
-                { x: 65, y: 35 },
-                { x: 35, y: 95 },
-                { x: 50, y: 50 },
-                { x: 85, y: 85 },
-                { x: 12, y: 12 },
-                { x: 88, y: 88 },
-                { x: 22, y: 45 },
-                { x: 77, y: 22 },
-                { x: 33, y: 67 },
-                { x: 67, y: 78 },
-                { x: 18, y: 35 },
-                { x: 82, y: 15 },
-                { x: 28, y: 82 },
-                { x: 72, y: 28 },
-                { x: 38, y: 18 },
-                { x: 62, y: 72 },
-                { x: 48, y: 38 },
-                { x: 52, y: 62 },
-                { x: 8, y: 52 },
-                { x: 92, y: 8 },
-                { x: 58, y: 92 },
-                { x: 42, y: 58 },
-                { x: 78, y: 42 },
-                { x: 32, y: 78 },
-                { x: 68, y: 32 },
-                { x: 13, y: 68 },
-                { x: 87, y: 13 },
-                { x: 23, y: 87 },
-                { x: 73, y: 23 },
-                { x: 43, y: 73 },
-                { x: 53, y: 43 },
-                { x: 63, y: 53 },
-                { x: 37, y: 63 },
-                { x: 47, y: 37 },
-              ];
-              const pos = positions[i] || {
-                x: Math.random() * 100,
-                y: Math.random() * 100,
-              };
+            {(typeof shouldRenderParticles === "function"
+              ? shouldRenderParticles()
+              : !performanceSettings.disableParticles) &&
+              [...Array(50)].map((_, i) => {
+                // Fixed positions for each star based on index
+                const positions = [
+                  { x: 15, y: 20 },
+                  { x: 85, y: 15 },
+                  { x: 25, y: 75 },
+                  { x: 70, y: 80 },
+                  { x: 90, y: 45 },
+                  { x: 10, y: 60 },
+                  { x: 45, y: 10 },
+                  { x: 60, y: 90 },
+                  { x: 30, y: 30 },
+                  { x: 75, y: 25 },
+                  { x: 20, y: 85 },
+                  { x: 95, y: 70 },
+                  { x: 5, y: 40 },
+                  { x: 55, y: 5 },
+                  { x: 80, y: 55 },
+                  { x: 40, y: 70 },
+                  { x: 65, y: 35 },
+                  { x: 35, y: 95 },
+                  { x: 50, y: 50 },
+                  { x: 85, y: 85 },
+                  { x: 12, y: 12 },
+                  { x: 88, y: 88 },
+                  { x: 22, y: 45 },
+                  { x: 77, y: 22 },
+                  { x: 33, y: 67 },
+                  { x: 67, y: 78 },
+                  { x: 18, y: 35 },
+                  { x: 82, y: 15 },
+                  { x: 28, y: 82 },
+                  { x: 72, y: 28 },
+                  { x: 38, y: 18 },
+                  { x: 62, y: 72 },
+                  { x: 48, y: 38 },
+                  { x: 52, y: 62 },
+                  { x: 8, y: 52 },
+                  { x: 92, y: 8 },
+                  { x: 58, y: 92 },
+                  { x: 42, y: 58 },
+                  { x: 78, y: 42 },
+                  { x: 32, y: 78 },
+                  { x: 68, y: 32 },
+                  { x: 13, y: 68 },
+                  { x: 87, y: 13 },
+                  { x: 23, y: 87 },
+                  { x: 73, y: 23 },
+                  { x: 43, y: 73 },
+                  { x: 53, y: 43 },
+                  { x: 63, y: 53 },
+                  { x: 37, y: 63 },
+                  { x: 47, y: 37 },
+                ];
+                const pos = positions[i] || {
+                  x: Math.random() * 100,
+                  y: Math.random() * 100,
+                };
 
-              return (
-                <motion.div
-                  key={`star-${i}`}
-                  className="absolute rounded-full"
-                  style={{
-                    left: `${pos.x}%`,
-                    top: `${pos.y}%`,
-                    width: `${1 + Math.random() * 3}px`,
-                    height: `${1 + Math.random() * 3}px`,
-                    background: [
-                      "radial-gradient(circle, #ffffff 0%, #dbeafe 50%, transparent 80%)",
-                      "radial-gradient(circle, #60a5fa 0%, #3b82f6 50%, transparent 80%)",
-                      "radial-gradient(circle, #3b82f6 0%, #1d4ed8 50%, transparent 80%)",
-                      "radial-gradient(circle, #93c5fd 0%, #2563eb 50%, transparent 80%)",
-                    ][Math.floor(Math.random() * 4)],
-                    boxShadow: "0 0 6px currentColor",
-                  }}
-                  animate={{
-                    opacity: [0.3, 1, 0.3],
-                    scale: [0.8, 1.2, 0.8],
-                  }}
-                  transition={{
-                    duration: 2 + Math.random() * 3,
-                    repeat: Infinity,
-                    delay: Math.random() * 5,
-                  }}
-                />
-              );
-            })}
+                return (
+                  <motion.div
+                    key={`star-${i}`}
+                    className="absolute rounded-full"
+                    style={{
+                      left: `${pos.x}%`,
+                      top: `${pos.y}%`,
+                      width: `${1 + Math.random() * 3}px`,
+                      height: `${1 + Math.random() * 3}px`,
+                      background: [
+                        "radial-gradient(circle, #ffffff 0%, #dbeafe 50%, transparent 80%)",
+                        "radial-gradient(circle, #60a5fa 0%, #3b82f6 50%, transparent 80%)",
+                        "radial-gradient(circle, #3b82f6 0%, #1d4ed8 50%, transparent 80%)",
+                        "radial-gradient(circle, #93c5fd 0%, #2563eb 50%, transparent 80%)",
+                      ][Math.floor(Math.random() * 4)],
+                      boxShadow: "0 0 6px currentColor",
+                    }}
+                    animate={{
+                      opacity: [0.3, 1, 0.3],
+                      scale: [0.8, 1.2, 0.8],
+                    }}
+                    transition={{
+                      duration: 2 + Math.random() * 3,
+                      repeat: Infinity,
+                      delay: Math.random() * 5,
+                    }}
+                  />
+                );
+              })}
           </div>
 
           {/* Floating Planets */}
           <div className="absolute inset-0">
-            {(typeof shouldRenderParticles === 'function' ? shouldRenderParticles() : !performanceSettings.disableParticles) && [...Array(6)].map((_, i) => (
-              <motion.div
-                key={`planet-${i}`}
-                className="absolute rounded-full"
-                style={{
-                  left: `${15 + i * 15}%`,
-                  top: `${20 + ((i * 20) % 60)}%`,
-                  width: `${30 + (i % 3) * 20}px`,
-                  height: `${30 + (i % 3) * 20}px`,
-                  background: [
-                    "radial-gradient(circle at 30% 30%, #fbbf24, #f59e0b, #d97706)",
-                    "radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8, #1e40af)",
-                    "radial-gradient(circle at 30% 30%, #ef4444, #dc2626, #b91c1c)",
-                    "radial-gradient(circle at 30% 30%, #10b981, #059669, #047857)",
-                    "radial-gradient(circle at 30% 30%, #8b5cf6, #7c3aed, #6d28d9)",
-                    "radial-gradient(circle at 30% 30%, #f97316, #ea580c, #c2410c)",
-                  ][i],
-                  boxShadow:
-                    "0 0 30px rgba(59, 130, 246, 0.4), inset -10px -10px 20px rgba(0, 0, 0, 0.3)",
-                }}
-                animate={{
-                  rotateZ: [0, 360],
-                  y: [-10, 10, -10],
-                  scale: [1, 1.1, 1],
-                }}
-                transition={{
-                  rotateZ: {
-                    duration: 20 + (i % 3) * 10,
-                    repeat: Infinity,
-                    ease: "linear",
-                  },
-                  y: {
-                    duration: 6 + (i % 2) * 2,
-                    repeat: Infinity,
-                    delay: i * 0.5,
-                  },
-                  scale: {
-                    duration: 4,
-                    repeat: Infinity,
-                    delay: i * 0.7,
-                  },
-                }}
-              >
-                {/* Planet Ring */}
-                {i % 2 === 0 && (
-                  <div
-                    className="absolute border border-white/30 rounded-full"
-                    style={{
-                      left: "-20%",
-                      top: "40%",
-                      width: "140%",
-                      height: "20%",
-                      borderRadius: "50%",
-                      transform: "rotateX(75deg)",
-                    }}
-                  />
-                )}
-              </motion.div>
-            ))}
+            {(typeof shouldRenderParticles === "function"
+              ? shouldRenderParticles()
+              : !performanceSettings.disableParticles) &&
+              [...Array(6)].map((_, i) => (
+                <motion.div
+                  key={`planet-${i}`}
+                  className="absolute rounded-full"
+                  style={{
+                    left: `${15 + i * 15}%`,
+                    top: `${20 + ((i * 20) % 60)}%`,
+                    width: `${30 + (i % 3) * 20}px`,
+                    height: `${30 + (i % 3) * 20}px`,
+                    background: [
+                      "radial-gradient(circle at 30% 30%, #fbbf24, #f59e0b, #d97706)",
+                      "radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8, #1e40af)",
+                      "radial-gradient(circle at 30% 30%, #ef4444, #dc2626, #b91c1c)",
+                      "radial-gradient(circle at 30% 30%, #10b981, #059669, #047857)",
+                      "radial-gradient(circle at 30% 30%, #8b5cf6, #7c3aed, #6d28d9)",
+                      "radial-gradient(circle at 30% 30%, #f97316, #ea580c, #c2410c)",
+                    ][i],
+                    boxShadow:
+                      "0 0 30px rgba(59, 130, 246, 0.4), inset -10px -10px 20px rgba(0, 0, 0, 0.3)",
+                  }}
+                  animate={{
+                    rotateZ: [0, 360],
+                    y: [-10, 10, -10],
+                    scale: [1, 1.1, 1],
+                  }}
+                  transition={{
+                    rotateZ: {
+                      duration: 20 + (i % 3) * 10,
+                      repeat: Infinity,
+                      ease: "linear",
+                    },
+                    y: {
+                      duration: 6 + (i % 2) * 2,
+                      repeat: Infinity,
+                      delay: i * 0.5,
+                    },
+                    scale: {
+                      duration: 4,
+                      repeat: Infinity,
+                      delay: i * 0.7,
+                    },
+                  }}
+                >
+                  {/* Planet Ring */}
+                  {i % 2 === 0 && (
+                    <div
+                      className="absolute border border-white/30 rounded-full"
+                      style={{
+                        left: "-20%",
+                        top: "40%",
+                        width: "140%",
+                        height: "20%",
+                        borderRadius: "50%",
+                        transform: "rotateX(75deg)",
+                      }}
+                    />
+                  )}
+                </motion.div>
+              ))}
           </div>
 
           {/* Nebula Clouds */}
@@ -12434,7 +12750,9 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
               <h1
                 className={`contact-title font-poppins text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold tracking-tight relative mobile-lively-text ${theme === "light" ? "text-gray-900" : "text-white"}`}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse">Contact</span>
+                <span className="warm-glow-text animate-warm-glow-pulse">
+                  Contact
+                </span>
 
                 {/* Optimized sparkles for better performance */}
                 {[
@@ -12521,7 +12839,9 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
               <p
                 className={`text-base sm:text-lg font-medium ${theme === "light" ? "text-gray-700" : "text-white/80"}`}
               >
-                <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">Tell us about it.</span>
+                <span className="warm-glow-text animate-warm-glow-pulse text-smooth glow-120hz">
+                  Tell us about it.
+                </span>
 
                 {/* Sparkles for subtitle */}
                 {[
@@ -12803,111 +13123,42 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
                           {submitting
                             ? "Sending..."
                             : Date.now() < cooldownUntil
-                            ? `Please wait ${Math.ceil((cooldownUntil - Date.now()) / 1000)}s`
-                            : "Submit Your Request"}
+                              ? `Please wait ${Math.ceil((cooldownUntil - Date.now()) / 1000)}s`
+                              : "Submit Your Request"}
                         </span>
                       </motion.button>
                       {submitMessage && (
-                        <p className="mt-3 text-sm text-center text-muted-foreground">{submitMessage}</p>
+                        <p className="mt-3 text-sm text-center text-muted-foreground">
+                          {submitMessage}
+                        </p>
                       )}
                       {/* Test button for modal - remove in production */}
                       <div className="mt-4 flex justify-center gap-2">
                         <button
-                          onClick={() => setShowResultModal({
-                            open: true,
-                            success: true,
-                            message: "This is a test success message!"
-                          })}
+                          onClick={() =>
+                            setShowResultModal({
+                              open: true,
+                              success: true,
+                              message: "This is a test success message!",
+                            })
+                          }
                           className="text-xs text-blue-500 hover:text-blue-600 underline"
                         >
                           Test Success Modal
                         </button>
                         <button
-                          onClick={() => setShowResultModal({
-                            open: true,
-                            success: false,
-                            message: "This is a test error message!"
-                          })}
+                          onClick={() =>
+                            setShowResultModal({
+                              open: true,
+                              success: false,
+                              message: "This is a test error message!",
+                            })
+                          }
                           className="text-xs text-red-500 hover:text-red-600 underline"
                         >
                           Test Error Modal
                         </button>
                       </div>
-                      {/* Result modal (success / failure) */}
-                      <Dialog open={showResultModal.open} onOpenChange={(open) => setShowResultModal(s => ({ ...s, open }))}>
-                        <DialogContent className="fixed top-[50%] left-[50%] -translate-y-[50%] -translate-x-[50%] w-[90vw] max-w-[400px] p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xl">
-                          <DialogHeader className="space-y-4">
-                            <div className="mx-auto text-center">
-                              <motion.div
-                                initial={{ scale: 0.5, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", duration: 0.5 }}
-                                className="relative"
-                              >
-                                {showResultModal.success ? (
-                                  <div className="h-16 w-16 rounded-full bg-gradient-to-br from-green-100 to-green-50 dark:from-green-900/30 dark:to-green-800/20 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-500/10">
-                                    <motion.svg
-                                      initial={{ pathLength: 0 }}
-                                      animate={{ pathLength: 1 }}
-                                      transition={{ duration: 0.5, delay: 0.2 }}
-                                      className="h-8 w-8 text-green-500 dark:text-green-400"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                                    </motion.svg>
-                                  </div>
-                                ) : (
-                                  <div className="h-16 w-16 rounded-full bg-gradient-to-br from-red-100 to-red-50 dark:from-red-900/30 dark:to-red-800/20 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-red-500/10">
-                                    <motion.svg
-                                      initial={{ rotate: -90, opacity: 0 }}
-                                      animate={{ rotate: 0, opacity: 1 }}
-                                      transition={{ duration: 0.5 }}
-                                      className="h-8 w-8 text-red-500 dark:text-red-400"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                                    </motion.svg>
-                                  </div>
-                                )}
-                              </motion.div>
-                              <motion.div
-                                initial={{ y: 10, opacity: 0 }}
-                                animate={{ y: 0, opacity: 1 }}
-                                transition={{ duration: 0.5, delay: 0.3 }}
-                              >
-                                <DialogTitle className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                                  {showResultModal.success ? "Request sent" : "Submission failed"}
-                                </DialogTitle>
-                                <DialogDescription className="text-sm text-gray-600 dark:text-gray-400">
-                                  {showResultModal.message || (showResultModal.success ? "Your request has been successfully sent." : "There was an error submitting your request.")}
-                                </DialogDescription>
-                              </motion.div>
-                            </div>
-                          </DialogHeader>
-                          <DialogFooter className="flex justify-center mt-6">
-                            <button
-                              onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                              className="w-full sm:w-auto px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                            >
-                              Close
-                            </button>
-                          </DialogFooter>
-
-                          {/* Close icon button */}
-                          <button
-                            onClick={() => setShowResultModal({ open: false, success: false, message: null })}
-                            className="absolute top-2 right-2 p-2 text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
-                          >
-                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </DialogContent>
-                      </Dialog>
                     </form>
                   </div>
                 </motion.div>
