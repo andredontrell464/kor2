@@ -1087,7 +1087,7 @@ export default function Index() {
                       className="text-xs text-green-400 mb-1"
                       style={{ lineHeight: "1.2", fontFamily: "monospace" }}
                     >
-                      CPU: ██████████░░ 60%
+                      CPU: ██��███████░░ 60%
                     </div>
                     <div
                       className="text-xs text-amber-400 mb-1"
@@ -12215,7 +12215,7 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         setSelectedInterest("");
         setSelectedBudget("");
       } catch (err: any) {
-        const message = "Submission error: " + (err?.message || String(err));
+        const message = "An error occurred while submitting your request. Please try again.";
         setSubmitMessage(message);
         setShowResultModal({ open: true, success: false, message });
         setCooldownUntil(Date.now() + COOLDOWN_SECONDS * 1000);
