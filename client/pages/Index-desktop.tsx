@@ -12190,8 +12190,7 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         });
 
         if (!res.ok) {
-          const err = await res.text();
-          const message = "Submission failed: " + err;
+          const message = "Submission failed. Please try again or contact support if the issue persists.";
           setSubmitMessage(message);
           setShowResultModal({ open: true, success: false, message });
           // start cooldown to avoid spam even on errors
