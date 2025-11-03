@@ -12190,7 +12190,8 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         });
 
         if (!res.ok) {
-          const message = "Submission failed. Please try again or contact support if the issue persists.";
+          const message =
+            "Submission failed. Please try again or contact support if the issue persists.";
           setSubmitMessage(message);
           setShowResultModal({ open: true, success: false, message });
           // start cooldown to avoid spam even on errors
@@ -12215,7 +12216,8 @@ const ContactUsSection = React.forwardRef<HTMLDivElement, SectionProps>(
         setSelectedInterest("");
         setSelectedBudget("");
       } catch (err: any) {
-        const message = "An error occurred while submitting your request. Please try again.";
+        const message =
+          "An error occurred while submitting your request. Please try again.";
         setSubmitMessage(message);
         setShowResultModal({ open: true, success: false, message });
         setCooldownUntil(Date.now() + COOLDOWN_SECONDS * 1000);
